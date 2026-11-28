@@ -1,4 +1,5 @@
 # Explicit allowlist of user-owned settings; never capture entire home directories.
+.bashrc
 .config/hypr/hyprland.lua
 .config/hypr/hyprpaper.conf
 .config/waybar/config.jsonc
@@ -30,4 +31,11 @@
 .local/bin/quick-settings
 .local/bin/wofi-phone-menu
 .local/bin/adb-wifi-setup
-Wallpapers/cool-bg.jpg
+.local/bin/random-wallpaper
+.local/bin/toggle-waybar-special
+Wallpapers/wallpaper-001.jpg
+Wallpapers/wallpaper-002.jpg
+Wallpapers/wallpaper-003.jpg
+Wallpapers/wallpaper-004.jpg
+Wallpapers/wallpaper-005.jpg
+Wallpapers/wallpaper-006.jpg

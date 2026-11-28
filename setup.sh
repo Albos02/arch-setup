@@ -116,6 +116,18 @@ install_configs() {
       echo 'User systemd not available; log in normally and rerun to enable battery history.' >&2
     fi
   fi
+  # Syncthing ships a systemd user unit. Enabling it creates the autostart symlink
+  # in ~/.config/systemd/user/default.target.wants/; --now starts this session too.
+  if systemctl --user daemon-reload; then
+    if systemctl --user cat syncthing.service >/dev/null 2>&1; then
+      systemctl --user enable --now syncthing.service
+      echo 'Syncthing enabled to auto-start with the user session.'
+    else
+      echo 'Syncthing user service not found; install the core apps first to enable autostart.' >&2
+    fi
+  else
+    echo 'User systemd not available; log in normally and rerun to enable Syncthing.' >&2
+  fi
   echo 'Configs ready. Log out and back in, or restart Hyprland/Waybar to reload them.'
 }
 

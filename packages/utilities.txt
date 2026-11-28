@@ -31,7 +31,6 @@ pacman gparted
 pacman solaar
 pacman openrgb
 pacman kdeconnect
-pacman syncthing
 pacman warpinator
 aur wireguard-gui-bin
 flatpak org.localsend.localsend_app

@@ -16,6 +16,7 @@ pacman dunst
 pacman foot
 pacman kitty
 pacman wofi
+pacman syncthing
 pacman swaylock
 pacman swayidle
 pacman swayosd

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Pick a random wallpaper from ~/Wallpapers whenever Hyprland starts.
+set -euo pipefail
+
+wallpaper_dir="$HOME/Wallpapers"
+shopt -s nullglob nocaseglob
+images=()
+for image in "$wallpaper_dir"/*.jpg "$wallpaper_dir"/*.jpeg "$wallpaper_dir"/*.png "$wallpaper_dir"/*.webp; do
+  [[ -f $image ]] && images+=("$image")
+done
+if ((${#images[@]} == 0)); then
+  echo "No images found in $wallpaper_dir" >&2
+  exit 0
+fi
+
+chosen=${images[RANDOM % ${#images[@]}]}
+
+# hyprpaper is started in parallel by Hyprland; retry while its IPC comes up.
+for _ in {1..50}; do
+  # Older hyprpaper releases need an explicit preload; current ones ignore it.
+  hyprctl hyprpaper preload "$chosen" >/dev/null 2>&1 || :
+  if hyprctl hyprpaper wallpaper ",$chosen" >/dev/null 2>&1; then
+    exit 0
+  fi
+  sleep 0.1
+done
+echo 'Could not apply a wallpaper through hyprpaper; keeping the configured one.' >&2
+exit 0

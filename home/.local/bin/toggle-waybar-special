@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Super+B toggles Waybar on the special workspace; --restore shows it when leaving.
+set -euo pipefail
+
+runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
+# Keep the flag in this Hyprland instance's runtime dir so it clears on restart.
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  runtime_dir="$runtime_dir/hypr/$HYPRLAND_INSTANCE_SIGNATURE"
+fi
+mkdir -p -- "$runtime_dir" 2>/dev/null || :
+marker="$runtime_dir/arch-setup-waybar-special-hidden"
+mode=${1:-}
+
+pgrep -x waybar >/dev/null 2>&1 || exit 0
+
+is_special=false
+if workspace=$(hyprctl activeworkspace -j 2>/dev/null); then
+  if command -v jq >/dev/null 2>&1 && jq -e . >/dev/null 2>&1 <<<"$workspace"; then
+    ws_type=$(jq -r '.type // ""' <<<"$workspace")
+    ws_id=$(jq -r '.id // 0' <<<"$workspace")
+    ws_name=$(jq -r '.name // ""' <<<"$workspace")
+    if [[ $ws_type == special || $ws_id -lt 0 || $ws_name == special:* ]]; then
+      is_special=true
+    fi
+  fi
+fi
+
+if [[ $mode == --restore ]]; then
+  if [[ $is_special == false && -e $marker ]]; then
+    pkill -SIGUSR1 -x waybar 2>/dev/null || :
+    rm -f -- "$marker"
+  fi
+  exit 0
+fi
+
+[[ $is_special == true ]] || exit 0
+pkill -SIGUSR1 -x waybar 2>/dev/null || :
+if [[ -e $marker ]]; then
+  rm -f -- "$marker"
+else
+  : > "$marker"
+fi

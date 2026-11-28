@@ -29,7 +29,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 
 | Category | Script | Contents | Default |
 | --- | --- | --- | --- |
-| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Flatpak support, systemd services | yes |
+| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, systemd services | yes |
 | Browsers | `scripts/install-browsers.sh` | Firefox, Brave | no |
 | Development | `scripts/install-development.sh` | Editors, runtimes, Android tools, Ollama | no |
 | Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc | no |
@@ -38,6 +38,13 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 | Utilities | `scripts/install-utilities.sh` | Shell tools, file sharing, printing, VPN, hardware helpers | no |
 
 `setup.sh` prompts for core first, then the other categories in the order above, so AUR builds have git/base-devel and Flatpak is available when needed. Each script reads its own `packages/<category>.txt`. Add an app with one line: `pacman <pkg>`, `aur <pkg>`, or `flatpak <app-id>`. The AUR helper and Flathub remote are set up only when a selected category needs them. Scripts can also be run directly (for example `bash scripts/install-media.sh`), in which case they do their own system upgrade first.
+
+### Desktop extras
+
+- Syncthing is part of core. `setup.sh` enables its `syncthing.service` user unit, creating the autostart symlink in `~/.config/systemd/user/default.target.wants/` and starting it in the current session.
+- On every Hyprland start, `~/.local/bin/random-wallpaper` picks an image from `~/Wallpapers` (all files in that folder are linked by `managed-files.txt`). The static `hyprpaper.conf` remains as a fallback.
+- `Super+B` toggles Waybar while on the special workspace (`special:magic`); leaving that workspace shows Waybar again.
+- `.bashrc` is managed and defines `c` as an alias for `opencode` (alongside the existing opencode PATH entry).
 
 ## 3. Sync improvements between computers
 
