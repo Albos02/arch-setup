@@ -1,0 +1,39 @@
+#!/bin/bash
+ZERO_SCRIPT="/home/albos02/.local/bin/brightness-zero"
+SYSFS="/sys/class/backlight/intel_backlight"
+
+is_at_zero() {
+  [ "$(cat "$SYSFS/bl_power" 2>/dev/null)" = "1" ] || [ "$(brightnessctl g)" -eq 0 ]
+}
+
+show_osd() {
+  local pct=$(brightnessctl info | awk -F'[()]' '/Current brightness/{printf "%d", $2}')
+  local bl=$(cat "$SYSFS/bl_power" 2>/dev/null)
+  if [ "$bl" = "1" ] || [ "$pct" -eq 0 ]; then
+    swayosd-client --custom-message "Brightness OFF" --custom-icon "display-brightness-symbolic"
+  else
+    local frac=$(awk "BEGIN { printf \"%.2f\", $pct / 100 }")
+    swayosd-client --custom-progress "$frac" --custom-icon "display-brightness-symbolic"
+  fi
+}
+
+case "$1" in
+  up)
+    if is_at_zero; then
+      "$ZERO_SCRIPT"
+    else
+      brightnessctl -e4 -n2 set 5%+
+    fi
+    show_osd
+    ;;
+  down)
+    if is_at_zero; then
+      :
+    elif [ "$(brightnessctl g)" -le 2 ]; then
+      "$ZERO_SCRIPT"
+    else
+      brightnessctl -e4 -n2 set 5%-
+    fi
+    show_osd
+    ;;
+esac

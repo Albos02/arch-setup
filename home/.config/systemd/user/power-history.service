@@ -1,0 +1,7 @@
+[Unit]
+Description=Log power supply history
+
+[Service]
+Type=simple
+Restart=on-failure
+ExecStart=%h/.config/waybar/power-history --log

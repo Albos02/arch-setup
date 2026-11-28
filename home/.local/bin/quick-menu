@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+
+LID_OVERRIDE="/etc/systemd/logind.conf.d/lid-switch.conf"
+
+# -- Detect current states for dynamic menu labels --
+
+wifi_label="Toggle WiFi"
+if nmcli radio wifi | grep -q enabled; then
+  wifi_label="  WiFi  "
+else
+  wifi_label="  WiFi  "
+fi
+
+bt_label="Toggle Bluetooth"
+if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+  bt_label="󰂯  Bluetooth  "
+else
+  bt_label="󰂯  Bluetooth  "
+fi
+
+dark_label="Toggle Dark Mode"
+if gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | grep -qi dark; then
+  dark_label="󰛨  Dark Mode  "
+else
+  dark_label="󰛨  Dark Mode  "
+fi
+
+mic_label="Toggle Mic"
+if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED; then
+  mic_label="  Mic  "
+else
+  mic_label="  Mic  "
+fi
+
+lid_label="Lid-Close: Ignore"
+if [ -f "$LID_OVERRIDE" ] && grep -q "HandleLidSwitch=ignore" "$LID_OVERRIDE" 2>/dev/null; then
+  lid_label="  Lid-Close: Ignore  "
+else
+  lid_label="  Lid-Close: Suspend  "
+fi
+
+entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n${dark_label}\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
+if compgen -G '/sys/class/backlight/*/brightness' >/dev/null; then
+  entries+="\n󰌵  Screen OFF"
+fi
+if [ -e /sys/class/power_supply/BAT0 ] || [ -e /sys/class/power_supply/BAT1 ]; then
+  entries+="\n${lid_label}"
+fi
+entries+="\n󰌾  Lock\n  Power Menu"
+
+selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 280 --height 420 --cache-file /dev/null)
+
+case "$selected" in
+  "⚙  Quick Settings")
+    "$HOME/.local/bin/quick-settings"
+    ;;
+  *"Phone Tools"*)
+    ~/.local/bin/wofi-phone-menu
+    ;;
+  *"WiFi"*)
+    nmcli radio wifi toggle
+    ;;
+  *"Bluetooth"*)
+    if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+      bluetoothctl power off
+    else
+      bluetoothctl power on
+    fi
+    ;;
+  *"Dark Mode"*)
+    cur=$(gsettings get org.gnome.desktop.interface color-scheme)
+    if echo "$cur" | grep -qi dark; then
+      gsettings set org.gnome.desktop.interface color-scheme default
+    else
+      gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    fi
+    ;;
+  *"Screenshot"*)
+    grim
+    ;;
+  *"Area Screenshot"*)
+    grim -g "$(slurp)"
+    ;;
+  *"Mic"*)
+    wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    ;;
+  "󰌵  Screen OFF")
+    "$HOME/.local/bin/brightness-zero"
+    ;;
+  *"Lid-Close"*)
+    if [ -f "$LID_OVERRIDE" ] && grep -q "HandleLidSwitch=ignore" "$LID_OVERRIDE" 2>/dev/null; then
+      pkexec sh -c "rm -f '$LID_OVERRIDE' && systemctl restart systemd-logind"
+    else
+      pkexec sh -c "mkdir -p /etc/systemd/logind.conf.d && printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\n' > '$LID_OVERRIDE' && systemctl restart systemd-logind"
+    fi
+    ;;
+  *"Lock"*)
+    loginctl lock-session
+    ;;
+  *"Power Menu"*)
+    ~/.config/waybar/power-menu.sh
+    ;;
+esac

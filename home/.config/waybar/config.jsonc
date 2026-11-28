@@ -1,0 +1,262 @@
+{
+  "layer": "bottom",
+  "position": "top",
+  "height": 40,
+  "spacing": 0,
+  "margin": "6 10 0 10",
+  "fixed-center": true,
+  "reload_style_on_change": true,
+
+  "modules-left": [
+    "custom/omarchy",
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/media",
+    "custom/weather"
+  ],
+  "modules-right": [
+    "custom/updates",
+    "custom/gpu",
+    "cpu",
+    "memory",
+    "disk",
+    "network",
+    "custom/volume",
+    "custom/brightness",
+    "battery",
+    "bluetooth",
+    "custom/screenrecording-indicator",
+    "group/tray-expander",
+    "custom/power"
+  ],
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "default": "",
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "0",
+      "active": "󱓻"
+    },
+    "on-click": "activate",
+    "on-scroll-up": "hyprctl dispatch workspace e+1",
+    "on-scroll-down": "hyprctl dispatch workspace e-1",
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    }
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 40,
+    "separate-outputs": true,
+    "on-click": "hyprctl dispatch fullscreen"
+  },
+
+  "custom/omarchy": {
+    "format": "󰣇",
+    "on-click": "wofi --show drun",
+    "tooltip-format": "Applications"
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "format-alt": "{:%a %d %b %H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "interval": 30,
+    "on-click": "pactl set-sink-volume @DEFAULT_SINK@ 5%+",
+    "on-click-right": "pactl set-sink-volume @DEFAULT_SINK@ 5%-"
+  },
+
+  "custom/media": {
+    "format": "{icon} {text}",
+    "return-type": "json",
+    "max-length": 50,
+    "exec": "/home/albos02/.config/waybar/mediaplayer.sh 2>/dev/null",
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
+
+  "custom/weather": {
+    "format": "{}",
+    "tooltip": true,
+    "interval": 1800,
+    "exec-if": "which wttrbar",
+    "exec": "wttrbar --nerd",
+    "return-type": "json",
+    "on-click": "curl -s 'wttr.in?format=3' | xargs -I {} notify-send 'Weather' {}"
+  },
+
+  "custom/gpu": {
+    "exec": "/home/albos02/.config/waybar/gpu.sh",
+    "interval": 5,
+    "return-type": "json",
+    "tooltip": true,
+    "on-click": "foot -e sh -c '$HOME/.config/waybar/gpu.sh --details; read -r -p \"Press Enter to close...\"'"
+  },
+
+  "custom/updates": {
+    "format": "{} {icon}",
+    "return-type": "json",
+    "exec-if": "which checkupdates",
+    "exec": "bash -c 'n=$(checkupdates 2>/dev/null | wc -l); if [ \"$n\" -gt 0 ]; then echo \"{\\\"text\\\": \\\"$n\\\", \\\"alt\\\": \\\"has-updates\\\"}\"; else echo \"{\\\"text\\\": \\\"0\\\", \\\"alt\\\": \\\"updated\\\"}\"; fi'",
+    "format-icons": {
+      "has-updates": "󱍷",
+      "updated": "󰂪"
+    },
+    "on-click": "foot sh -c 'sudo pacman -Syu'",
+    "interval": 3600
+  },
+
+  "cpu": {
+    "interval": 5,
+    "format": "{usage}% 󰍛",
+    "on-click": "foot -e btop",
+    "tooltip-format": "CPU: {usage}%\nLoad: {load}",
+    "states": {
+      "warning": 80,
+      "critical": 95
+    }
+  },
+
+  "memory": {
+    "interval": 10,
+    "format": "{percentage}% ",
+    "on-click": "foot -e btop",
+    "tooltip-format": "Memory: {used:0.1f}G / {total:0.1f}G ({percentage}%)\nSwap: {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+    "states": {
+      "warning": 80,
+      "critical": 95
+    }
+  },
+
+  "disk": {
+    "interval": 30,
+    "format": "󰋼 {percentage_used}%",
+    "path": "/",
+    "tooltip-format": "Disk: {used} / {total} ({percentage_used}%)\nFree: {free}",
+    "on-click": "foot -e btop",
+    "states": {
+      "warning": 80,
+      "critical": 90
+    }
+  },
+
+  "network": {
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-wifi": "{icon} {signalStrength}%",
+    "format-ethernet": "󰀂",
+    "format-disconnected": "󰤮",
+    "tooltip-format-wifi": "{essid} ({frequency} GHz)\nIP: {ipaddr}\n⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
+    "tooltip-format-ethernet": "{ifname}\nIP: {ipaddr}\n⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "interval": 3,
+    "on-click": "/home/albos02/.config/waybar/wifi-menu.sh",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  "custom/volume": {
+    "exec": "/home/albos02/.config/waybar/volume.sh",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "/home/albos02/.config/waybar/volume-click.sh",
+    "on-click-right": "foot -e sh -c 'wpctl status; sleep 3'",
+    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
+  },
+
+  "custom/brightness": {
+    "exec-if": "test -n \"$(ls /sys/class/backlight/*/brightness 2>/dev/null)\"",
+    "exec": "/home/albos02/.config/waybar/brightness.sh",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "/home/albos02/.config/waybar/brightness-click.sh",
+    "on-click-right": "brightnessctl set 10%-",
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+
+  "battery": {
+    "format": "{capacity}% {icon}",
+    "format-discharging": "{capacity}% {icon}",
+    "format-charging": "{capacity}% {icon}",
+    "format-plugged": "{capacity}% ",
+    "format-icons": {
+      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"],
+      "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    },
+    "format-full": "󰂅",
+    "tooltip-format-discharging": "{power:>1.0f}W↓ {capacity}%\nTime remaining: {time}",
+    "tooltip-format-charging": "{power:>1.0f}W↑ {capacity}%\nTime until full: {time}",
+    "tooltip-format-plugged": "{power:>1.0f}W {capacity}%",
+    "tooltip-format-full": "Full ({capacity}%)",
+    "interval": 5,
+    "states": {
+      "warning": 20,
+      "critical": 10
+    },
+    "on-click": "/home/albos02/.config/waybar/power-supply-menu.sh"
+  },
+
+  "bluetooth": {
+    "format": "",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱",
+    "format-no-controller": "",
+    "tooltip-format": "Devices connected: {num_connections}",
+    "on-click": "/home/albos02/.config/waybar/bluetooth-gui.sh"
+  },
+
+  "custom/screenrecording-indicator": {
+    "exec": "if pgrep -x -f 'gpu-screen-recorder|wf-recorder|obs' > /dev/null; then echo '{\"text\": \"󰑋 Recording\", \"class\": \"active\"}'; else echo ''; fi",
+    "interval": 2,
+    "return-type": "json",
+    "on-click": "foot -e sh -c 'ps aux | grep -E \"gpu-screen-recorder|wf-recorder|obs\" | grep -v grep; sleep 3'"
+  },
+
+  "group/tray-expander": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 600,
+      "children-class": "tray-group-item"
+    },
+    "modules": [
+      "custom/expand-icon",
+      "tray"
+    ]
+  },
+
+  "custom/expand-icon": {
+    "format": " ",
+    "tooltip": false,
+    "on-click": "shift"
+  },
+
+  "tray": {
+    "icon-size": 14,
+    "spacing": 10
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "on-click": "/home/albos02/.config/waybar/power-menu.sh",
+    "tooltip-format": "Power Menu"
+  }
+}

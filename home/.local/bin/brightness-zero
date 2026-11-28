@@ -1,0 +1,27 @@
+#!/bin/bash
+DEV=intel_backlight
+SYSFS="/sys/class/backlight/$DEV"
+STATE="/tmp/brightness-zero-state"
+
+if [ -f "$STATE" ]; then
+  read -r old_bright old_bl < "$STATE"
+  echo 0 > "$SYSFS/bl_power" 2>/dev/null
+  brightnessctl --min-value=0 set "$old_bright"
+  rm -f "$STATE"
+else
+  current=$(brightnessctl g)
+  bl_power=$(cat "$SYSFS/bl_power" 2>/dev/null)
+  if [ "$bl_power" = "1" ] || [ "$current" -eq 0 ]; then
+    echo 0 > "$SYSFS/bl_power" 2>/dev/null
+    brightnessctl --min-value=0 set 2
+  else
+    brightnessctl g > "$STATE"
+    cat "$SYSFS/bl_power" >> "$STATE"
+    chmod 644 "$STATE"
+    brightnessctl --min-value=0 set 0
+    current_bright="$(brightnessctl g 2>/dev/null)"
+    if [ -n "$current_bright" ] && [ "$current_bright" -gt 0 ] 2>/dev/null; then
+      echo 1 > "$SYSFS/bl_power" 2>/dev/null
+    fi
+  fi
+fi

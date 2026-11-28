@@ -1,0 +1,15 @@
+width=30%
+lines=15
+term=foot
+location=center
+show=drun
+allow_markup=true
+no_actions=true
+halign=fill
+orientation=vertical
+prompt=Search
+filter_rate=100
+allow_images=true
+insensitive=true
+sort_order=default
+grab=true

@@ -1,0 +1,43 @@
+#!/bin/bash
+
+entries="🔧 ADB Shell
+🖥️ scrcpy
+📁 MTP Browser
+🔄 Syncthing GUI
+📡 KDE Connect
+📤 Warpinator
+📨 LocalSend
+🔗 ADB Wireless
+📘 Setup Guide"
+
+selected=$(echo -e "$entries" | wofi \
+  --dmenu \
+  --prompt "Phone Tools" \
+  --width 280 \
+  --height 420 \
+  --cache-file /dev/null)
+
+case "$selected" in
+  *"ADB Shell"*)
+    foot -e adb shell ;;
+  *"scrcpy"*)
+    scrcpy -Sw ;;
+  *"MTP Browser"*)
+    android-file-transfer ;;
+  *"Syncthing GUI"*)
+    firefox --new-tab http://localhost:8384 ;;
+  *"KDE Connect"*)
+    kdeconnect-app ;;
+  *"Warpinator"*)
+    warpinator ;;
+  *"LocalSend"*)
+    flatpak run org.localsend.localsend_app ;;
+  *"ADB Wireless"*)
+    foot -e adb-wifi-setup ;;
+  *"Setup Guide"*)
+    if [ -f "$HOME/PHONE-PC-SETUP.md" ]; then
+      firefox "file://$HOME/PHONE-PC-SETUP.md"
+    else
+      notify-send 'Phone Tools' 'Setup guide is not on this computer'
+    fi ;;
+esac

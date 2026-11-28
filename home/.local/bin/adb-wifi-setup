@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run after enabling Wireless debugging on your Android device.
+adb devices
+echo 'On your phone: Developer options > Wireless debugging > Pair device with pairing code'
+echo 'Then run: adb pair <IP>:<PORT> <CODE>'
+echo 'Then run: adb connect <IP>:<PORT>'

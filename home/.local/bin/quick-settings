@@ -1,0 +1,576 @@
+#!/usr/bin/env python3
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gtk, Gdk, GLib, Pango
+import subprocess
+import os
+import signal
+import threading
+
+# ── Helpers ──────────────────────────────────────────────────────────
+def bg(cmd, **kwargs):
+    threading.Thread(target=lambda: subprocess.run(cmd, capture_output=True, **kwargs), daemon=True).start()
+
+def run(cmd, **kwargs):
+    return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+
+def get_volume():
+    r = run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+    out = r.stdout.strip()
+    muted = "(MUTED)" in out
+    vol = float(out.split()[1])
+    return vol, muted
+
+def set_volume(val):
+    bg(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{val:.2f}"])
+
+def toggle_mute():
+    bg(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+
+def get_mic_muted():
+    r = run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"])
+    return "(MUTED)" in r.stdout
+
+def toggle_mic():
+    bg(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"])
+
+def get_brightness():
+    r = run(["brightnessctl", "i"])
+    for line in r.stdout.splitlines():
+        if "%" in line:
+            return int(line.split("(")[-1].split("%")[0])
+    return -1
+
+def set_brightness(val):
+    bg(["brightnessctl", "s", f"{val}%"])
+
+def wifi_status():
+    r = run(["nmcli", "-t", "-f", "TYPE,STATE", "device"])
+    for line in r.stdout.splitlines():
+        if line.startswith("wifi"):
+            return "connected" if ":connected" in line else "disconnected"
+    return "unavailable"
+
+def wifi_toggle():
+    r = run(["nmcli", "radio", "wifi"])
+    on = r.stdout.strip() == "enabled"
+    bg(["nmcli", "radio", "wifi", "off" if on else "on"])
+    return not on
+
+def bluetooth_status():
+    r = run(["bluetoothctl", "show"])
+    return "Powered: yes" in r.stdout
+
+def bluetooth_toggle():
+    on = bluetooth_status()
+    cmd = "power on" if not on else "power off"
+    bg(["bluetoothctl", cmd])
+    return not on
+
+def dark_mode():
+    r = run(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"])
+    return "dark" in r.stdout.lower()
+
+def toggle_dark():
+    cur = dark_mode()
+    val = "'prefer-dark'" if not cur else "'default'"
+    bg(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", val])
+    return not cur
+
+def cpu_usage():
+    r = run(["top", "-bn1"])
+    for line in r.stdout.splitlines():
+        if "%Cpu(s):" in line:
+            parts = line.split()
+            for p in parts:
+                if p.replace(",",".").replace("%","").replace("id","").strip().isdigit() and "id" in p.lower():
+                    idle = float(p.replace(",",".").replace("id","").strip())
+                    return int(100 - idle)
+    return 0
+
+def mem_usage():
+    r = run(["free", "-m"])
+    for line in r.stdout.splitlines():
+        if line.startswith("Mem:"):
+            parts = line.split()
+            total = int(parts[1])
+            used = int(parts[2])
+            return int(used * 100 / total)
+    return 0
+
+def playerctl_info():
+    r = run(["playerctl", "metadata", "--format", "{{artist}} - {{title}}", "--no-messages"])
+    if r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    return None
+
+def playerctl_playpause():
+    bg(["playerctl", "play-pause"])
+
+def playerctl_next():
+    bg(["playerctl", "next"])
+
+def playerctl_prev():
+    bg(["playerctl", "previous"])
+
+def take_area_screenshot():
+    selection = run(["slurp"])
+    if selection.returncode == 0 and selection.stdout.strip():
+        bg(["grim", "-g", selection.stdout.strip()])
+
+# ── CSS ──────────────────────────────────────────────────────────────
+CSS = """
+window {
+  background: rgba(20, 20, 28, 0.95);
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+box.quicksettings {
+  padding: 16px;
+}
+.label-section {
+  font-size: 11px;
+  font-weight: bold;
+  color: rgba(255,255,255,0.5);
+  padding: 0;
+  margin: 0;
+}
+.toggle-btn {
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 14px;
+  border: none;
+  font-size: 12px;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+}
+.toggle-btn:hover {
+  background: rgba(255,255,255,0.12);
+}
+.toggle-btn:active {
+  background: rgba(255,255,255,0.18);
+}
+.toggle-btn.active {
+  background: rgba(0,200,255,0.25);
+  color: #00c8ff;
+}
+.toggle-btn.active:hover {
+  background: rgba(0,200,255,0.35);
+}
+.scale-row {
+  margin: 6px 0;
+}
+scale slider {
+  min-height: 14px;
+  min-width: 14px;
+  border-radius: 50%;
+  background: #00c8ff;
+  border: none;
+}
+scale trough {
+  min-height: 4px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.15);
+}
+scale highlight {
+  border-radius: 4px;
+  background: #00c8ff;
+}
+.power-btn {
+  min-height: 36px;
+  min-width: 36px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 16px;
+}
+.power-btn:hover {
+  background: rgba(255,255,255,0.12);
+}
+.power-btn.shutdown {
+  color: #ff5555;
+}
+.power-btn.shutdown:hover {
+  background: rgba(255,85,85,0.2);
+}
+.media-box {
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 4px 0;
+}
+.media-label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.9);
+}
+.progress-bar {
+  min-height: 4px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+}
+.progress-bar fill {
+  border-radius: 4px;
+  background: #00c8ff;
+}
+"""
+
+# ── App ──────────────────────────────────────────────────────────────
+class QuickSettings(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.POPUP)
+        self.set_title("Quick Settings")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_keep_above(True)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_default_size(340, -1)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.stick()
+
+        screen = Gdk.Screen.get_default()
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS.encode())
+        Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        self.set_type_hint(Gdk.WindowTypeHint.NOTIFICATION)
+
+        self.connect("key-press-event", self.on_key)
+
+        self.build_ui()
+        self.refresh()
+        GLib.timeout_add_seconds(5, self.refresh)
+
+    def build_ui(self):
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        main.get_style_context().add_class("quicksettings")
+        self.add(main)
+
+        # ── Audio ──
+        sep1 = Gtk.Label(label="AUDIO")
+        sep1.get_style_context().add_class("label-section")
+        sep1.set_halign(Gtk.Align.START)
+        main.pack_start(sep1, False, False, 0)
+
+        self.vol_box = Gtk.Box(spacing=8)
+        self.vol_icon = Gtk.Label(label="")
+        self.vol_icon.set_size_request(32, -1)
+        self.vol_slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.vol_slider.set_size_request(200, -1)
+        self.vol_slider.set_draw_value(False)
+        self.vol_slider.connect("value-changed", self.on_vol_changed)
+        self.vol_mute = Gtk.ToggleButton(label="")
+        self.vol_mute.set_size_request(36, 36)
+        self.vol_mute.get_style_context().add_class("power-btn")
+        self.vol_mute.connect("toggled", lambda b: toggle_mute())
+        self.vol_box.pack_start(self.vol_icon, False, False, 0)
+        self.vol_box.pack_start(self.vol_slider, True, True, 0)
+        self.vol_box.pack_start(self.vol_mute, False, False, 0)
+        main.pack_start(self.vol_box, False, False, 0)
+
+        # ── Mic ──
+        self.mic_box = Gtk.Box(spacing=8)
+        self.mic_label = Gtk.Label(label="")
+        self.mic_label.set_size_request(32, -1)
+        self.mic_toggle = Gtk.ToggleButton(label="Mic")
+        self.mic_toggle.get_style_context().add_class("toggle-btn")
+        self.mic_toggle.set_size_request(70, -1)
+        self._mic_sig = self.mic_toggle.connect("toggled", lambda b: toggle_mic())
+        self.mic_box.pack_start(self.mic_label, False, False, 0)
+        self.mic_box.pack_start(self.mic_toggle, True, True, 0)
+        main.pack_start(self.mic_box, False, False, 0)
+
+        # ── Brightness ──
+        sep2 = Gtk.Label(label="DISPLAY")
+        sep2.get_style_context().add_class("label-section")
+        sep2.set_halign(Gtk.Align.START)
+        main.pack_start(sep2, False, False, 0)
+
+        bri_box = Gtk.Box(spacing=8)
+        bri_icon = Gtk.Label(label="")
+        bri_icon.set_size_request(32, -1)
+        self.bri_slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.bri_slider.set_size_request(200, -1)
+        self.bri_slider.set_draw_value(False)
+        self.bri_slider.connect("value-changed", self.on_bri_changed)
+        bri_box.pack_start(bri_icon, False, False, 0)
+        bri_box.pack_start(self.bri_slider, True, True, 0)
+        main.pack_start(bri_box, False, False, 0)
+        if not os.path.exists('/sys/class/backlight') or not os.listdir('/sys/class/backlight'):
+            sep2.set_no_show_all(True)
+            bri_box.set_no_show_all(True)
+            sep2.hide()
+            bri_box.hide()
+
+        # ── Toggles row 1 ──
+        toggle_box1 = Gtk.Box(spacing=8)
+        toggle_box1.set_homogeneous(True)
+
+        self.wifi_btn = Gtk.ToggleButton(label="WiFi")
+        self.wifi_btn.get_style_context().add_class("toggle-btn")
+        self._wifi_sig = self.wifi_btn.connect("toggled", lambda b: wifi_toggle())
+        toggle_box1.pack_start(self.wifi_btn, True, True, 0)
+
+        self.bt_btn = Gtk.ToggleButton(label="Bluetooth")
+        self.bt_btn.get_style_context().add_class("toggle-btn")
+        self._bt_sig = self.bt_btn.connect("toggled", lambda b: bluetooth_toggle())
+        toggle_box1.pack_start(self.bt_btn, True, True, 0)
+
+        self.dark_btn = Gtk.ToggleButton(label="Dark")
+        self.dark_btn.get_style_context().add_class("toggle-btn")
+        self._dark_sig = self.dark_btn.connect("toggled", lambda b: toggle_dark())
+        toggle_box1.pack_start(self.dark_btn, True, True, 0)
+
+        main.pack_start(toggle_box1, False, False, 0)
+
+        # ── Toggles row 2 ──
+        toggle_box2 = Gtk.Box(spacing=8)
+        toggle_box2.set_homogeneous(True)
+
+        scr_btn = Gtk.Button(label="Screenshot")
+        scr_btn.get_style_context().add_class("toggle-btn")
+        scr_btn.connect("clicked", lambda b: bg(["grim"]))
+        toggle_box2.pack_start(scr_btn, True, True, 0)
+
+        scr_area_btn = Gtk.Button(label="Area SS")
+        scr_area_btn.get_style_context().add_class("toggle-btn")
+        scr_area_btn.connect("clicked", lambda b: take_area_screenshot())
+        toggle_box2.pack_start(scr_area_btn, True, True, 0)
+
+        main.pack_start(toggle_box2, False, False, 0)
+
+        # ── System monitor ──
+        sep3 = Gtk.Label(label="SYSTEM")
+        sep3.get_style_context().add_class("label-section")
+        sep3.set_halign(Gtk.Align.START)
+        main.pack_start(sep3, False, False, 0)
+
+        sys_grid = Gtk.Grid(row_spacing=4, column_spacing=12)
+        cpu_lab = Gtk.Label(label="CPU", xalign=0)
+        self.cpu_bar = Gtk.LevelBar()
+        self.cpu_bar.set_min_value(0)
+        self.cpu_bar.set_max_value(100)
+        self.cpu_bar.set_size_request(180, -1)
+        self.cpu_label = Gtk.Label(label="0%")
+        sys_grid.attach(cpu_lab, 0, 0, 1, 1)
+        sys_grid.attach(self.cpu_bar, 1, 0, 1, 1)
+        sys_grid.attach(self.cpu_label, 2, 0, 1, 1)
+
+        mem_lab = Gtk.Label(label="RAM", xalign=0)
+        self.mem_bar = Gtk.LevelBar()
+        self.mem_bar.set_min_value(0)
+        self.mem_bar.set_max_value(100)
+        self.mem_bar.set_size_request(180, -1)
+        self.mem_label = Gtk.Label(label="0%")
+        sys_grid.attach(mem_lab, 0, 1, 1, 1)
+        sys_grid.attach(self.mem_bar, 1, 1, 1, 1)
+        sys_grid.attach(self.mem_label, 2, 1, 1, 1)
+        main.pack_start(sys_grid, False, False, 0)
+
+        # ── Now Playing ──
+        self.media_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.media_box.get_style_context().add_class("media-box")
+        self.media_label = Gtk.Label(label="")
+        self.media_label.get_style_context().add_class("media-label")
+        self.media_label.set_line_wrap(True)
+        self.media_label.set_max_width_chars(30)
+        self.media_box.pack_start(self.media_label, False, False, 0)
+
+        media_btns = Gtk.Box(spacing=8)
+        prev_btn = Gtk.Button(label="")
+        prev_btn.set_size_request(32, 32)
+        prev_btn.get_style_context().add_class("power-btn")
+        prev_btn.connect("clicked", lambda b: playerctl_prev())
+        media_btns.pack_start(prev_btn, False, False, 0)
+
+        pp_btn = Gtk.Button(label="")
+        pp_btn.set_size_request(32, 32)
+        pp_btn.get_style_context().add_class("power-btn")
+        pp_btn.connect("clicked", lambda b: playerctl_playpause())
+        media_btns.pack_start(pp_btn, False, False, 0)
+
+        next_btn = Gtk.Button(label="")
+        next_btn.set_size_request(32, 32)
+        next_btn.get_style_context().add_class("power-btn")
+        next_btn.connect("clicked", lambda b: playerctl_next())
+        media_btns.pack_start(next_btn, False, False, 0)
+
+        self.media_box.pack_start(media_btns, False, False, 0)
+        main.pack_start(self.media_box, False, False, 0)
+        self.media_box.hide()
+
+        # ── Power ──
+        sep4 = Gtk.Label(label="POWER")
+        sep4.get_style_context().add_class("label-section")
+        sep4.set_halign(Gtk.Align.START)
+        main.pack_start(sep4, False, False, 0)
+
+        power_box = Gtk.Box(spacing=8)
+        power_box.set_homogeneous(True)
+
+        lock_btn = Gtk.Button(label="")
+        lock_btn.get_style_context().add_class("power-btn")
+        lock_btn.connect("clicked", lambda b: bg(["loginctl", "lock-session"]))
+        power_box.pack_start(lock_btn, False, False, 0)
+
+        suspend_btn = Gtk.Button(label="")
+        suspend_btn.get_style_context().add_class("power-btn")
+        suspend_btn.connect("clicked", lambda b: bg(["systemctl", "suspend"]))
+        power_box.pack_start(suspend_btn, False, False, 0)
+
+        reboot_btn = Gtk.Button(label="")
+        reboot_btn.get_style_context().add_class("power-btn")
+        reboot_btn.connect("clicked", lambda b: bg(["systemctl", "reboot"]))
+        power_box.pack_start(reboot_btn, False, False, 0)
+
+        shutdown_btn = Gtk.Button(label="")
+        shutdown_btn.get_style_context().add_class("power-btn")
+        shutdown_btn.get_style_context().add_class("shutdown")
+        shutdown_btn.connect("clicked", lambda b: bg(["systemctl", "poweroff"]))
+        power_box.pack_start(shutdown_btn, False, False, 0)
+
+        main.pack_start(power_box, False, False, 0)
+
+        self.connect("focus-out-event", lambda w, e: self.close())
+
+    def on_key(self, w, ev):
+        if ev.keyval == Gdk.KEY_Escape:
+            self.close()
+        if ev.keyval == Gdk.KEY_Tab or ev.keyval == Gdk.KEY_ISO_Left_Tab:
+            return True
+
+    def on_vol_changed(self, scale):
+        val = scale.get_value() / 100.0
+        set_volume(val)
+        self.update_vol_icon(val * 100, False)
+
+    def on_bri_changed(self, scale):
+        set_brightness(int(scale.get_value()))
+
+    def update_vol_icon(self, pct, muted):
+        if muted:
+            icon = ""
+        elif pct > 66:
+            icon = ""
+        elif pct > 33:
+            icon = ""
+        elif pct == 0:
+            icon = ""
+        else:
+            icon = ""
+        self.vol_icon.set_text(icon)
+        self.vol_mute.set_active(muted)
+        self.vol_mute.set_label("" if muted else "")
+
+    def refresh(self):
+        # Volume
+        vol_pct_int = 0
+        try:
+            vol, muted = get_volume()
+            vol_pct = vol * 100
+            vol_pct_int = int(vol_pct)
+            self.vol_slider.handler_block_by_func(self.on_vol_changed)
+            self.vol_slider.set_value(vol_pct)
+            self.vol_slider.handler_unblock_by_func(self.on_vol_changed)
+            self.update_vol_icon(vol_pct, muted)
+        except Exception:
+            self.vol_icon.set_text("?")
+
+        # Mic
+        try:
+            mic_muted = get_mic_muted()
+            self.mic_toggle.handler_block(self._mic_sig)
+            self.mic_toggle.set_active(not mic_muted)
+            self.mic_toggle.handler_unblock(self._mic_sig)
+            ctx = self.mic_toggle.get_style_context()
+            if not mic_muted:
+                ctx.add_class("active")
+            else:
+                ctx.remove_class("active")
+            self.mic_label.set_text("" if not mic_muted else "")
+        except Exception:
+            self.mic_label.set_text("?")
+
+        # Brightness
+        try:
+            bri = get_brightness()
+            if bri >= 0:
+                self.bri_slider.handler_block_by_func(self.on_bri_changed)
+                self.bri_slider.set_value(bri)
+                self.bri_slider.handler_unblock_by_func(self.on_bri_changed)
+        except Exception:
+            pass
+
+        # WiFi
+        try:
+            ws = wifi_status()
+            on = ws == "connected"
+            self.wifi_btn.handler_block(self._wifi_sig)
+            self.wifi_btn.set_active(on)
+            self.wifi_btn.handler_unblock(self._wifi_sig)
+            ctx = self.wifi_btn.get_style_context()
+            ctx.add_class("active") if on else ctx.remove_class("active")
+        except:
+            pass
+
+        # Bluetooth
+        try:
+            bt = bluetooth_status()
+            self.bt_btn.handler_block(self._bt_sig)
+            self.bt_btn.set_active(bt)
+            self.bt_btn.handler_unblock(self._bt_sig)
+            ctx = self.bt_btn.get_style_context()
+            ctx.add_class("active") if bt else ctx.remove_class("active")
+        except:
+            pass
+
+        # Dark mode
+        try:
+            dk = dark_mode()
+            self.dark_btn.handler_block(self._dark_sig)
+            self.dark_btn.set_active(dk)
+            self.dark_btn.handler_unblock(self._dark_sig)
+            ctx = self.dark_btn.get_style_context()
+            ctx.add_class("active") if dk else ctx.remove_class("active")
+        except:
+            pass
+
+        # System
+        try:
+            cpu = cpu_usage()
+            self.cpu_bar.set_value(cpu)
+            self.cpu_label.set_text(f"{cpu}%")
+        except:
+            pass
+        try:
+            mem = mem_usage()
+            self.mem_bar.set_value(mem)
+            self.mem_label.set_text(f"{mem}%")
+        except:
+            pass
+
+        # Media
+        try:
+            info = playerctl_info()
+            if info:
+                self.media_label.set_text(info)
+                self.media_box.show_all()
+            else:
+                self.media_box.hide()
+        except:
+            self.media_box.hide()
+
+        return True
+
+if __name__ == "__main__":
+    import warnings
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    w = QuickSettings()
+    w.show_all()
+    display = Gdk.Display.get_default()
+    monitor = display.get_monitor(0)
+    rect = monitor.get_geometry()
+    w.move(rect.x + rect.width - 356, rect.y + 48)
+    Gtk.main()

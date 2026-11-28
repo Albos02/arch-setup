@@ -1,0 +1,5 @@
+# Keep this repo limited to explicit, reviewed configs.
+*.swp
+*~
+__pycache__/
+.DS_Store

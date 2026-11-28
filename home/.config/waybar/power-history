@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+import csv
+import math
+import os
+import shutil
+import sys
+from datetime import datetime, timedelta
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import GLib, Gtk, Gdk, GObject
+
+CACHE = os.path.expanduser("~/.cache/power-supply-history.csv")
+FULL_CACHE = os.path.expanduser("~/.cache/power-supply-history-full.csv")
+POWER_DIR = "/sys/class/power_supply"
+
+GREEN = "\033[32m"
+RED = "\033[31m"
+RESET = "\033[0m"
+
+
+def get_battery_data():
+    for name in os.listdir(POWER_DIR):
+        uevent = os.path.join(POWER_DIR, name, "uevent")
+        if not os.path.isfile(uevent):
+            continue
+        with open(uevent) as f:
+            data = {}
+            for line in f:
+                line = line.strip()
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    data[k] = v
+        if data.get("POWER_SUPPLY_TYPE") == "Battery" and data.get("POWER_SUPPLY_PRESENT") == "1":
+            return data
+    return None
+
+
+def read_csv():
+    rows = []
+    if not os.path.isfile(CACHE):
+        return rows
+    with open(CACHE) as f:
+        for row in csv.DictReader(f):
+            row["ts"] = datetime.fromisoformat(row["timestamp"])
+            row["capacity"] = int(row["capacity"])
+            row["power"] = float(row["power"])
+            rows.append(row)
+    return rows
+
+
+def do_log():
+    data = get_battery_data()
+    if data is None:
+        return
+    cap = data.get("POWER_SUPPLY_CAPACITY", "0")
+    status = data.get("POWER_SUPPLY_STATUS", "")
+    power_uw = data.get("POWER_SUPPLY_POWER_NOW", "0")
+    power_w = int(power_uw) / 1_000_000
+    if status == "Discharging":
+        power_w = -power_w
+    ts = datetime.now().isoformat(sep=" ", timespec="seconds")
+
+    write_header = not os.path.isfile(CACHE)
+    with open(CACHE, "a") as f:
+        if write_header:
+            f.write("timestamp,capacity,power\n")
+        f.write(f"{ts},{cap},{power_w:.6f}\n")
+
+    # Trim CSV to max 2 weeks of data
+    cutoff = datetime.now() - timedelta(days=14)
+    rows = []
+    if os.path.isfile(CACHE):
+        with open(CACHE) as f:
+            for row in csv.DictReader(f):
+                row_ts = datetime.fromisoformat(row["timestamp"])
+                if row_ts >= cutoff:
+                    rows.append(row)
+    with open(CACHE, "w") as f:
+        f.write("timestamp,capacity,power\n")
+        for row in rows:
+            f.write(f"{row['timestamp']},{row['capacity']},{float(row['power']):.6f}\n")
+
+    # Append to full archive (never trimmed)
+    full_write_header = not os.path.isfile(FULL_CACHE)
+    with open(FULL_CACHE, "a") as f:
+        if full_write_header:
+            f.write("timestamp,capacity,power\n")
+        f.write(f"{ts},{cap},{power_w:.6f}\n")
+
+def fmt_watts(w):
+    return f"+{w:.1f}W" if w >= 0 else f"{w:.1f}W"
+
+
+def interpolate(values, n):
+    if len(values) >= n:
+        step = len(values) / n
+        return [values[int(i * step)] for i in range(n)]
+    out = []
+    for i in range(n):
+        pos = i * (len(values) - 1) / (n - 1) if n > 1 else 0
+        idx = int(pos)
+        frac = pos - idx
+        if idx + 1 < len(values):
+            v = values[idx] + (values[idx + 1] - values[idx]) * frac
+        else:
+            v = values[idx]
+        out.append(v)
+    return out
+
+
+def make_axis_label(rows):
+    first = rows[0]["ts"]
+    last = rows[-1]["ts"]
+    dur = last - first
+    if dur.total_seconds() > 86400:
+        return f"{first.strftime('%b %d %H:%M')}  \u2192  {last.strftime('%b %d %H:%M')}  ({dur.days}d)"
+    elif dur.total_seconds() > 3600:
+        return f"{first.strftime('%H:%M')}  \u2192  {last.strftime('%H:%M')}  ({dur.seconds//3600}h)"
+    return f"{first.strftime('%H:%M')}  \u2192  {last.strftime('%H:%M')}  ({dur.seconds//60}m)"
+
+
+def draw_line(heights, n_rows, n_cols):
+    grid = [[" "] * n_cols for _ in range(n_rows)]
+    for i in range(n_cols - 1):
+        y0 = heights[i]
+        y1 = heights[i + 1] if i + 1 < len(heights) else y0
+        if y0 < 0 or y1 < 0:
+            continue
+        if y0 > n_rows - 1 or y1 > n_rows - 1:
+            continue
+        if y0 == y1:
+            if 0 <= y0 < n_rows:
+                grid[y0][i] = "█"
+            continue
+        if y0 < y1:
+            for r in range(y0, y1 + 1):
+                if r == y0:
+                    grid[r][i] = "▄"
+                elif r == y1:
+                    if i + 1 < n_cols:
+                        grid[r][i] = "▀"
+                    else:
+                        grid[r][i] = "█"
+                else:
+                    grid[r][i] = "█"
+        else:
+            for r in range(y1, y0 + 1):
+                if r == y0:
+                    grid[r][i] = "▀"
+                elif r == y1:
+                    if i + 1 < n_cols:
+                        grid[r][i] = "▄"
+                    else:
+                        grid[r][i] = "█"
+                else:
+                    grid[r][i] = "█"
+    return grid
+
+
+def draw_graph(rows):
+    if not rows:
+        print("  No power history data yet.")
+        return
+
+    # Only show last 2 weeks of data
+    cutoff = datetime.now() - timedelta(days=14)
+    rows = [r for r in rows if r["ts"] >= cutoff]
+    if not rows:
+        print("  No power history data in the last 2 weeks.")
+        return
+
+    cols, lines = shutil.get_terminal_size()
+    g_w = max(30, min(cols - 6, 100))
+    cap_h = min(max(8, (lines - 6) * 2 // 3), 14)
+    pwr_h = 3
+
+    caps = interpolate([r["capacity"] for r in rows], g_w)
+    pows = interpolate([r["power"] for r in rows], g_w)
+    n = len(rows)
+
+    cap_min, cap_max = 0, 100
+    pmin = min(0, min(pows))
+    pmax = max(1, max(pows))
+
+    def cap_row(c):
+        return int((cap_max - c) / (cap_max - cap_min) * (cap_h - 1))
+
+    def pwr_row(p):
+        return int((pmax - p) / (pmax - pmin) * (pwr_h - 1))
+
+    cap_vals = [cap_row(c) for c in caps]
+    pwr_vals = [pwr_row(p) for p in pows]
+
+    cap_grid = draw_line(cap_vals, cap_h, g_w)
+    pwr_grid = draw_line(pwr_vals, pwr_h, g_w)
+
+    print()
+    print(f"  \u2554{'\u2550' * (g_w + 2)}\u2557")
+    header = f"  \u2502 {('Power Supply History  (' + str(n) + ' samples)'):<{g_w}} \u2502"
+    print(header)
+
+    cap_ticks = []
+    for cl in range(100, -1, -25):
+        cap_ticks.append(cl)
+
+    for r in range(cap_h):
+        cl = None
+        for ct in cap_ticks:
+            if cap_row(ct) == r:
+                cl = f"{ct:>3}% "
+                break
+        if cl is None:
+            cl = "     "
+        line = "".join(cap_grid[r]).rstrip()
+        print(f"  \u2502{cl}{line:<{g_w}}\u2502")
+
+    sep = "  \u2502     " + "\u2500" * g_w + "\u2502"
+    print(sep)
+
+    if pwr_h > 0:
+        pwr_ticks = set()
+        if pmax > 0:
+            pwr_ticks.add(pmax)
+        if pmin < 0:
+            pwr_ticks.add(pmin)
+        pwr_ticks.add(0)
+        pwr_ticks = sorted(pwr_ticks, reverse=True)
+
+        for r in range(pwr_h):
+            pw_label = None
+            for pt in pwr_ticks:
+                if pwr_row(pt) == r:
+                    pw_label = f"{fmt_watts(pt):>5} "
+            if pw_label is None:
+                pw_label = "      "
+            i = 0
+            segments = []
+            while i < g_w:
+                ch = pwr_grid[r][i]
+                if ch == " ":
+                    segments.append(" ")
+                    i += 1
+                    continue
+                p = pows[i] if i < len(pows) else 0
+                color = GREEN if p > 0.5 else (RED if p < -0.5 else "")
+                start = i
+                while i < g_w:
+                    nch = pwr_grid[r][i]
+                    if nch == " ":
+                        break
+                    np = pows[i] if i < len(pows) else 0
+                    ncolor = GREEN if np > 0.5 else (RED if np < -0.5 else "")
+                    if ncolor != color:
+                        break
+                    i += 1
+                segment = "".join(pwr_grid[r][start:i])
+                if color:
+                    segments.append(f"{color}{segment}{RESET}")
+                else:
+                    segments.append(segment)
+            line = "".join(segments).rstrip()
+            print(f"  \u2502{pw_label}{line:<{g_w}}\u2502")
+
+    print(f"  \u255a{'\u2550' * (g_w + 2)}\u255d")
+    print(f"    {make_axis_label(rows)}")
+
+    cap_last = caps[-1]
+    pow_last = pows[-1]
+    cap_avg = int(sum(caps) / len(caps))
+    cap_min_v = min(caps)
+
+    print(f"\n    Current: {cap_last}%  {fmt_watts(pow_last)}  |  "
+          f"Lowest: {cap_min_v}%  Avg: {cap_avg}%  |  "
+          f"Power:  {fmt_watts(min(pows))} - {fmt_watts(max(pows))}")
+    print(f"    Log: {CACHE}")
+    print()
+    try:
+        input("    Press Enter to close...")
+    except (EOFError, KeyboardInterrupt):
+        pass
+
+
+class ChartWindow:
+    BG = (0.059, 0.059, 0.090)
+    CAP_COLOR = (0.0, 0.831, 1.0)
+    CAP_FILL = (0.0, 0.831, 1.0, 0.08)
+    PWR_CHG = (0.0, 0.902, 0.463)
+    PWR_DIS = (1.0, 0.090, 0.267)
+    YELLOW = (0.95, 0.85, 0.2)
+    GRID = (0.15, 0.15, 0.18)
+    TEXT = (0.4, 0.4, 0.4)
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.win = Gtk.Window(title="Power Supply History")
+        self.win.set_default_size(900, 500)
+        self.win.set_position(Gtk.WindowPosition.CENTER)
+        self.win.connect("destroy", Gtk.main_quit)
+        self.win.connect("key-press-event", self.on_key)
+        self.win.connect("check-resize", self.on_resize)
+
+        css = b"window { background-color: #0f0f17; }"
+        screen = Gdk.Screen.get_default()
+        provider = Gtk.CssProvider()
+        provider.load_from_data(css)
+        Gtk.StyleContext.add_provider_for_screen(
+            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
+        self.scroll.set_vexpand(True)
+
+        self.da = Gtk.DrawingArea()
+        self.da.connect("draw", self.on_draw)
+        self.scroll.add(self.da)
+        self.win.add(self.scroll)
+        self.win.show_all()
+        GLib.idle_add(self.init_scroll)
+
+        GLib.timeout_add_seconds(30, self.refresh)
+
+    def init_scroll(self):
+        self.update_size()
+        GLib.idle_add(self.scroll_latest)
+        return False
+
+    def scroll_latest(self):
+        adj = self.scroll.get_hadjustment()
+        if adj:
+            adj.set_value(adj.get_upper() - adj.get_page_size())
+        return False
+
+    def on_resize(self, win):
+        self.update_size()
+
+    def update_size(self):
+        if len(self.rows) < 2:
+            return
+        visible_w = self.scroll.get_allocation().width
+        visible_w = max(visible_w, 400)
+        t0 = self.rows[0]["ts"]
+        t_last = self.rows[-1]["ts"]
+        span = max(1, (t_last - t0).total_seconds())
+        self.px_per_sec = visible_w / 86400.0
+        total_w = max(visible_w, int(span * self.px_per_sec) + 100)
+        self.da.set_size_request(total_w, -1)
+
+    def on_key(self, w, ev):
+        if ev.keyval == Gdk.KEY_Escape:
+            Gtk.main_quit()
+
+    def refresh(self):
+        rows = read_csv()
+        # Only show last 2 weeks of data
+        cutoff = datetime.now() - timedelta(days=14)
+        rows = [r for r in rows if r["ts"] >= cutoff]
+        if rows:
+            self.rows = rows
+            self.update_size()
+            self.da.queue_draw()
+        return True
+
+    GAP_SEC = 120
+
+    def on_draw(self, da, cr):
+        w = da.get_allocated_width()
+        h = da.get_allocated_height()
+
+        cr.set_source_rgb(*self.BG)
+        cr.paint()
+
+        rows = self.rows
+        if len(rows) < 2:
+            cr.set_source_rgb(0.5, 0.5, 0.5)
+            cr.select_font_face("sans-serif", 0, 0)
+            cr.set_font_size(16)
+            cr.move_to(w / 2 - 80, h / 2)
+            cr.show_text("Not enough data yet")
+            return
+
+        margin_l = 60
+        margin_r = 60
+        margin_t = 30
+        margin_b = 40
+        plot_w = w - margin_l - margin_r
+        plot_h = h - margin_t - margin_b
+        if plot_w < 20 or plot_h < 20:
+            return
+
+        n = len(rows)
+        caps = [r["capacity"] for r in rows]
+        pows = [r["power"] for r in rows]
+        t0 = rows[0]["ts"]
+        t_last = rows[-1]["ts"]
+        span = (t_last - t0).total_seconds()
+        if span <= 0:
+            span = 1
+
+        cap_min, cap_max = 0, 100
+        pwr_min = min(0, min(pows))
+        pwr_max = max(1, max(pows))
+        if pwr_max == pwr_min:
+            pwr_max = pwr_min + 1
+
+        def xpos(i):
+            secs = (rows[i]["ts"] - t0).total_seconds()
+            return margin_l + secs * self.px_per_sec
+
+        def y_cap(c):
+            return margin_t + plot_h * (cap_max - c) / (cap_max - cap_min)
+
+        def y_pwr(p):
+            return margin_t + plot_h * (pwr_max - p) / (pwr_max - pwr_min)
+
+        # detect gaps
+        is_gap = [False] * (n - 1)
+        for i in range(n - 1):
+            gap = (rows[i + 1]["ts"] - rows[i]["ts"]).total_seconds()
+            is_gap[i] = gap > self.GAP_SEC
+
+        # grid
+        cr.set_source_rgba(*self.GRID, 0.3)
+        cr.set_line_width(0.5)
+        for i in range(5):
+            y = margin_t + plot_h * i / 4
+            cr.move_to(margin_l, y)
+            cr.line_to(margin_l + plot_w, y)
+            cr.stroke()
+
+        # y-axis labels (capacity)
+        cr.select_font_face("sans-serif", 0, 0)
+        cr.set_font_size(11)
+        for pct in [100, 75, 50, 25, 0]:
+            y = margin_t + plot_h * (100 - pct) / 100
+            cr.set_source_rgb(*self.TEXT)
+            cr.move_to(margin_l - 40, y + 4)
+            cr.show_text(f"{pct}%")
+
+        # x-axis labels (every 30 min)
+        cr.set_font_size(9)
+        first_ts = rows[0]["ts"]
+        label_ts = first_ts.replace(minute=0, second=0, microsecond=0)
+        while label_ts < first_ts:
+            label_ts += timedelta(hours=1)
+        while label_ts <= rows[-1]["ts"]:
+            for i in range(n):
+                if rows[i]["ts"] >= label_ts:
+                    x = xpos(i)
+                    cr.set_source_rgb(*self.TEXT)
+                    label = label_ts.strftime("%H:%M")
+                    cr.move_to(x - 12, h - margin_b + 15)
+                    cr.show_text(label)
+                    break
+            label_ts += timedelta(hours=1)
+
+        # yellow gap background
+        YELLOW = (1.0, 0.9, 0.1, 0.1)
+        for i in range(n - 1):
+            if not is_gap[i]:
+                continue
+            x1 = xpos(i)
+            x2 = xpos(i + 1)
+            cr.set_source_rgba(*YELLOW)
+            cr.rectangle(x1, margin_t, x2 - x1, plot_h)
+            cr.fill()
+
+        # build continuous segments for capacity
+        segs = []
+        start = 0
+        for i in range(n - 1):
+            if is_gap[i]:
+                segs.append((start, i + 1))
+                start = i + 1
+        segs.append((start, n))
+
+        # capacity filled area (per segment, broken at gaps)
+        for s, e in segs:
+            pts = list(range(s, e))
+            if len(pts) < 2:
+                continue
+            cr.move_to(xpos(pts[0]), y_cap(caps[pts[0]]))
+            for j in pts[1:]:
+                cr.line_to(xpos(j), y_cap(caps[j]))
+            cr.line_to(xpos(pts[-1]), margin_t + plot_h)
+            cr.line_to(xpos(pts[0]), margin_t + plot_h)
+            cr.close_path()
+            cr.set_source_rgba(*self.CAP_FILL)
+            cr.fill()
+
+        # capacity line (continuous, gap segments in yellow)
+        for i in range(n - 1):
+            x1, x2 = xpos(i), xpos(i + 1)
+            y1, y2 = y_cap(caps[i]), y_cap(caps[i + 1])
+            cr.set_source_rgb(*(self.YELLOW if is_gap[i] else self.CAP_COLOR))
+            cr.set_line_width(2)
+            cr.move_to(x1, y1)
+            cr.line_to(x2, y2)
+            cr.stroke()
+
+        # power line with segment coloring (nothing across gaps)
+        for i in range(n - 1):
+            if is_gap[i]:
+                continue
+            x1, x2 = xpos(i), xpos(i + 1)
+            y1, y2 = y_pwr(pows[i]), y_pwr(pows[i + 1])
+            avg_p = (pows[i] + pows[i + 1]) / 2
+            cr.set_source_rgb(*(self.PWR_CHG if avg_p >= 0 else self.PWR_DIS))
+            cr.set_line_width(2)
+            cr.move_to(x1, y1)
+            cr.line_to(x2, y2)
+            cr.stroke()
+
+        # power zero line
+        zy = y_pwr(0)
+        if margin_t <= zy <= margin_t + plot_h:
+            cr.set_source_rgba(0.7, 0.7, 0.7, 0.7)
+            cr.set_line_width(1.5)
+            cr.set_dash((6, 4))
+            cr.move_to(margin_l, zy)
+            cr.line_to(margin_l + plot_w, zy)
+            cr.stroke()
+            cr.set_dash(())
+            cr.set_source_rgba(0.7, 0.7, 0.7, 0.7)
+            cr.select_font_face("sans-serif", 0, 0)
+            cr.set_font_size(11)
+            cr.move_to(margin_l + plot_w - 30, zy - 5)
+            cr.show_text("0W")
+
+        # power axis labels
+        cr.set_font_size(10)
+        for pv in (pwr_max, 0, pwr_min):
+            if pv < pwr_min or pv > pwr_max:
+                continue
+            py = y_pwr(pv)
+            if margin_t <= py <= margin_t + plot_h:
+                cr.set_source_rgb(*self.TEXT)
+                label = f"+{pv:.1f}W" if pv >= 0 else f"{pv:.1f}W"
+                cr.move_to(margin_l + plot_w + 5, py + 4)
+                cr.show_text(label)
+
+        # duration + gap info
+        gap_count = sum(is_gap)
+        first = rows[0]["ts"]
+        last = rows[-1]["ts"]
+        dur = last - first
+        if dur.total_seconds() > 86400:
+            dur_s = f"{first.strftime('%b %d %H:%M')} → {last.strftime('%b %d %H:%M')}  ({dur.days}d)"
+        elif dur.total_seconds() > 3600:
+            dur_s = f"{first.strftime('%H:%M')} → {last.strftime('%H:%M')}  ({dur.seconds//3600}h)"
+        else:
+            dur_s = f"{first.strftime('%H:%M')} → {last.strftime('%H:%M')}  ({dur.seconds//60}m)"
+
+        if gap_count:
+            dur_s += f"  |  {gap_count} gap{'s' if gap_count > 1 else ''}"
+
+        cr.set_source_rgb(0.4, 0.4, 0.4)
+        cr.set_font_size(10)
+        cr.move_to(margin_l, margin_t - 10)
+        cr.show_text(f"Power Supply History  ({n} samples)")
+        cr.move_to(margin_l, h - 5)
+        cr.show_text(dur_s)
+
+
+def open_browser():
+    rows = read_csv()
+    if not rows:
+        print("No power history data yet.")
+        return
+    ChartWindow(rows)
+    Gtk.main()
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--log":
+        do_log()
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "--browser":
+        open_browser()
+        return
+    draw_graph(read_csv())
+
+
+if __name__ == "__main__":
+    main()
