@@ -35,6 +35,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 | Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc | no |
 | Graphics | `scripts/install-graphics.sh` | Blender, Inkscape, Bambu Studio | no |
 | Media | `scripts/install-media.sh` | VLC, cliamp | no |
+| Games | `scripts/install-games.sh` | Heroic Games Launcher, Steam, Minecraft Launcher (Java Edition) via Flathub | no |
 | Utilities | `scripts/install-utilities.sh` | Shell tools, file sharing, printing, VPN, hardware helpers | no |
 
 `setup.sh` prompts for core first, then the other categories in the order above, so AUR builds have git/base-devel and Flatpak is available when needed. Each script reads its own `packages/<category>.txt`. Add an app with one line: `pacman <pkg>`, `aur <pkg>`, or `flatpak <app-id>`. The AUR helper and Flathub remote are set up only when a selected category needs them. Scripts can also be run directly (for example `bash scripts/install-media.sh`), in which case they do their own system upgrade first.

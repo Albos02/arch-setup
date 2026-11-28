@@ -36,6 +36,7 @@ install_packages() {
     install-office.sh
     install-graphics.sh
     install-media.sh
+    install-games.sh
     install-utilities.sh
   )
   # One upgrade up front avoids partial upgrades; --needed skips installed packages.

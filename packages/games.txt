@@ -1,0 +1,4 @@
+# Game launchers (Minecraft Launcher is for Java Edition on Linux).
+flatpak com.heroicgameslauncher.hgl
+flatpak com.valvesoftware.Steam
+flatpak com.mojang.Minecraft
