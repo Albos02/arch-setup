@@ -28,10 +28,17 @@ end
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- Primary: Samsung 4K on DP-1 at 0x0; iiyama 1080p to its right.
 hl.monitor({
-    output   = "",
+    output   = "DP-1",
     mode     = "preferred",
-    position = "auto",
+    position = "0x0",
+    scale    = "1.25",
+})
+hl.monitor({
+    output   = "HDMI-A-1",
+    mode     = "preferred",
+    position = "3072x100", -- DP-1's scaled width: 3840 / 1.25 = 3072
     scale    = "auto",
 })
 
