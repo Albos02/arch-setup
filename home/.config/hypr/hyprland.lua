@@ -82,6 +82,7 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_STYLE_OVERRIDE", "Adwaita-Dark")
+hl.env("GTK_THEME", "Adwaita-dark")
 hl.env("SDL_VIDEO_DRIVER", "wayland")
 
 

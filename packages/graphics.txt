@@ -1,0 +1,4 @@
+# Graphics, design and 3D tools.
+pacman blender
+pacman inkscape
+flatpak com.bambulab.BambuStudio

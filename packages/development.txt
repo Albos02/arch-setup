@@ -1,0 +1,18 @@
+# Editors, language runtimes, Android tools and local AI.
+pacman neovim
+pacman vim
+pacman nodejs
+pacman npm
+pacman go
+pacman rust
+pacman lua53
+pacman cmake
+pacman github-cli
+pacman android-tools
+pacman android-udev
+pacman android-file-transfer
+pacman scrcpy
+pacman ollama
+aur visual-studio-code-bin
+aur android-studio
+aur sublime-text-4

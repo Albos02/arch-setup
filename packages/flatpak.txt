@@ -1,2 +1,0 @@
-com.bambulab.BambuStudio
-org.localsend.localsend_app

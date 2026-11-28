@@ -1,0 +1,3 @@
+# Office and document tools.
+pacman libreoffice-still
+pacman asciidoc

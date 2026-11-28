@@ -1,0 +1,3 @@
+# Web browsers.
+pacman firefox
+aur brave-bin

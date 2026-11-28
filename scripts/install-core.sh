@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Essential Hyprland desktop, shell, fonts, audio, networking and Flatpak support.
+set -euo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
+
+if confirm 'Install core desktop and system tools?' yes; then
+  install_from_list "$repo_root/packages/core.txt"
+  sudo systemctl enable --now NetworkManager.service
+  sudo systemctl enable --now bluetooth.service
+  echo 'Core tools installed.'
+else
+  echo 'Skipped: core desktop and system tools'
+fi

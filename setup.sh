@@ -12,6 +12,7 @@ for arg in "$@"; do
     --nvidia) gpu=nvidia ;;
     --help)
       echo 'Usage: ./setup.sh [--configs-only | --packages-only] [--nvidia]'
+      echo 'Package categories are asked one by one; Enter accepts the default shown.'
       exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
@@ -25,50 +26,32 @@ if [[ $mode != configs ]] && ! command -v pacman >/dev/null; then
   exit 1
 fi
 
-read_list() {
-  local file=$1 line
-  LIST=()
-  while IFS= read -r line || [[ -n $line ]]; do
-    [[ -z $line || $line == \#* ]] && continue
-    LIST+=("$line")
-  done < "$file"
-}
-
 install_packages() {
-  read_list "$root/packages/pacman.txt"
-  # One full system upgrade avoids partial upgrades; --needed skips already installed packages.
-  sudo pacman -Syu --needed -- "${LIST[@]}"
+  local script
+  # Core goes first: later categories may need git/base-devel for AUR builds and flatpak.
+  local -a scripts=(
+    install-core.sh
+    install-browsers.sh
+    install-development.sh
+    install-office.sh
+    install-graphics.sh
+    install-media.sh
+    install-utilities.sh
+  )
+  # One upgrade up front avoids partial upgrades; --needed skips installed packages.
+  echo 'Upgrading the system before installing the selected package categories...'
+  sudo pacman -Syu
+  export ARCH_SETUP_UPGRADED=1
   if [[ $gpu == nvidia ]]; then
     # Only for Turing-generation or newer GPUs with the stock linux kernel.
     sudo pacman -S --needed -- intel-ucode nvidia-open nvidia-utils
   fi
-  if command -v paru >/dev/null; then
-    aur=paru
-  elif command -v yay >/dev/null; then
-    aur=yay
-  else
-    echo 'Installing paru-bin from the Arch User Repository...'
-    build_dir=$(mktemp -d)
-    git clone https://aur.archlinux.org/paru-bin.git "$build_dir/paru-bin"
-    (cd "$build_dir/paru-bin" && makepkg -si)
-    rm -rf -- "$build_dir"
-    aur=paru
-  fi
-  read_list "$root/packages/aur.txt"
-  for pkg in "${LIST[@]}"; do
-    if ! pacman -Qq "$pkg" >/dev/null 2>&1; then
-      "$aur" -S --needed -- "$pkg"
-    fi
+  for script in "${scripts[@]}"; do
+    [[ -f $root/scripts/$script ]] || { echo "Missing package script: $root/scripts/$script" >&2; exit 1; }
+    echo
+    echo "==> $script"
+    "$root/scripts/$script"
   done
-  flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-  read_list "$root/packages/flatpak.txt"
-  for app in "${LIST[@]}"; do
-    if ! flatpak info --user "$app" >/dev/null 2>&1; then
-      flatpak install --user flathub "$app"
-    fi
-  done
-  sudo systemctl enable --now NetworkManager.service
-  sudo systemctl enable --now bluetooth.service
 }
 
 backup_dir=
@@ -93,6 +76,30 @@ link_file() {
   echo "Linked: ${dest#"$target_home"/}"
 }
 
+set_dark_mode() {
+  if ! command -v gsettings >/dev/null; then
+    echo 'gsettings is unavailable; dark defaults are still set in the config files.' >&2
+    return 0
+  fi
+  local key value
+  set_key() {
+    key=$1 value=$2
+    if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+      gsettings set org.gnome.desktop.interface "$key" "$value"
+    elif command -v dbus-run-session >/dev/null; then
+      # Works before a desktop session is running; writes to this user's dconf database.
+      dbus-run-session -- gsettings set org.gnome.desktop.interface "$key" "$value"
+    else
+      return 1
+    fi
+  }
+  if set_key color-scheme 'prefer-dark' && set_key gtk-theme 'Adwaita-dark'; then
+    echo 'Dark mode enabled by default (GTK color-scheme and theme).'
+  else
+    echo 'Could not set dark mode via gsettings; use quick settings after login.' >&2
+  fi
+}
+
 install_configs() {
   local name
   while IFS= read -r name || [[ -n $name ]]; do
@@ -101,6 +108,7 @@ install_configs() {
   done < "$root/managed-files.txt"
   # Waybar reads config; both paths lead to the SAME tracked jsonc file.
   link_file "$root/home/.config/waybar/config.jsonc" "$target_home/.config/waybar/config"
+  set_dark_mode
   if compgen -G '/sys/class/power_supply/BAT*' >/dev/null && [[ $target_home == "$(getent passwd albos02 | cut -d: -f6)" ]]; then
     if systemctl --user daemon-reload; then
       systemctl --user enable --now power-history.timer

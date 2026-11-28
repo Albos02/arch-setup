@@ -1,7 +1,0 @@
-# Optional AUR applications. Built as the normal user via paru or yay.
-brave-bin
-visual-studio-code-bin
-android-studio
-sublime-text-4
-cliamp
-wireguard-gui-bin

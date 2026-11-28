@@ -1,0 +1,4 @@
+# Media playback and music apps.
+pacman vlc
+pacman libdvdcss
+aur cliamp
