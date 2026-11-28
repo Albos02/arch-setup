@@ -12,7 +12,7 @@ Log in as `albos02`. Transfer the *entire folder* to `/home/albos02/arch-setup` 
 
 ```sh
 sudo pacman -Syu --needed git
-git clone YOUR_REPOSITORY_URL "$HOME/arch-setup"
+git clone https://github.com/Albos02/arch-setup.git "$HOME/arch-setup"
 cd "$HOME/arch-setup"
 bash setup.sh --nvidia
 ```
@@ -34,7 +34,7 @@ cd "$HOME/arch-setup"
 git init
 git add README.md INSTALL-ARCH.md .gitignore managed-files.txt setup.sh capture-once.sh packages home
 git commit -m 'Save reproducible Arch desktop'
-git remote add origin YOUR_REPOSITORY_URL
+git remote add origin https://github.com/Albos02/arch-setup.git
 git push -u origin HEAD
 ```
 
