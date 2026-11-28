@@ -129,6 +129,7 @@ install_configs() {
     echo 'User systemd not available; log in normally and rerun to enable Syncthing.' >&2
   fi
   echo 'Configs ready. Log out and back in, or restart Hyprland/Waybar to reload them.'
+  "$root/scripts/configure-login.sh"
 }
 
 if [[ $mode != configs ]]; then install_packages; fi

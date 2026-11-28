@@ -84,7 +84,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 exit
 ```
 
-Check the commands and GRUB output for errors before rebooting. GRUB is installed as a separate `Arch` UEFI entry; other OS entries may need to be selected using the firmware boot menu. Later you can configure GRUB OS detection if wanted. Unmount with `umount -R /mnt` and reboot; remove the USB stick. Log in as `albos02`, confirm networking, then follow [README.md](README.md) to transfer the setup and run it. `setup.sh` asks which app categories to install (core is the default; the rest are optional) and sets dark mode by default. The installer does not add a display manager; run `start-hyprland` from a login shell after installing the packages.
+Check the commands and GRUB output for errors before rebooting. GRUB is installed as a separate `Arch` UEFI entry; other OS entries may need to be selected using the firmware boot menu. Later you can configure GRUB OS detection if wanted. Unmount with `umount -R /mnt` and reboot; remove the USB stick. Log in as `albos02`, confirm networking, then follow [README.md](README.md) to transfer the setup and run it. `setup.sh` asks which app categories to install (core is the default; the rest are optional) and sets dark mode by default. Installing core also enables a password login screen for the next boot; it starts Hyprland automatically after you authenticate. Until then, you can run `start-hyprland` from a login shell.
 
 ## NVIDIA selection
 

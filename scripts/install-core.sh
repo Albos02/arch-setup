@@ -7,6 +7,7 @@ if confirm 'Install core desktop and system tools?' yes; then
   install_from_list "$repo_root/packages/core.txt"
   sudo systemctl enable --now NetworkManager.service
   sudo systemctl enable --now bluetooth.service
+  "$repo_root/scripts/configure-login.sh"
   echo 'Core tools installed.'
 else
   echo 'Skipped: core desktop and system tools'

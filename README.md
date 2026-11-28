@@ -19,9 +19,9 @@ bash setup.sh --nvidia
 
 If you copied the folder by USB instead, run `bash setup.sh --nvidia` inside the copied folder. The script invokes `sudo` for system packages/services; **run it as `albos02`, without `sudo`**. `--nvidia` installs `nvidia-open`, `nvidia-utils`, and `intel-ucode` for a Turing-or-newer NVIDIA desktop with the stock Arch `linux` kernel. If your NVIDIA card is older, check the NVIDIA section of the install guide first and omit `--nvidia` until you have selected a compatible driver.
 
-The first run upgrades the system, then asks about each [package category](#package-categories) before installing it. The core desktop is selected by default; optional apps are skipped unless you answer `y`. AUR packages are built locally and can ask questions. It also enables NetworkManager and Bluetooth when core is installed. Dark mode is enabled by default through GTK settings and Hyprland's dark GTK/Qt environment (you can still toggle it in quick settings). **Reboot after installing the NVIDIA driver**, then start Hyprland with `start-hyprland` (or add a login manager later). `--configs-only` skips package prompts/downloads; `--packages-only` skips links. Running the full command later is fine.
+The first run upgrades the system, then asks about each [package category](#package-categories) before installing it. The core desktop is selected by default; optional apps are skipped unless you answer `y`. AUR packages are built locally and can ask questions. It also enables NetworkManager, Bluetooth, and password login when core is installed. Dark mode is enabled by default through GTK settings and Hyprland's dark GTK/Qt environment (you can still toggle it in quick settings). **Reboot after installing the NVIDIA driver.** On boot, the login screen authenticates you and launches Hyprland automatically. `--configs-only` skips package prompts/downloads; `--packages-only` skips links. Running the full command later is fine.
 
-The installer backs up each existing conflicting config to `~/.local/share/arch-setup/backups/run-.../` **once** before linking it. Subsequent runs see the existing links and leave them in place. Only [managed-files.txt](managed-files.txt) paths are linked: other files in your `.config` directories are untouched. For Waybar, both `~/.config/waybar/config` and `config.jsonc` point to the same tracked config. The desktop Waybar keeps the same style but hides brightness if no backlight exists; the battery module only displays on systems with a battery, and the GPU helper detects Intel or NVIDIA.
+The installer backs up each existing conflicting user config to `~/.local/share/arch-setup/backups/run-.../` **once** before linking it. Subsequent runs see the existing links and leave them in place. Only [managed-files.txt](managed-files.txt) paths are linked: other files in your `.config` directories are untouched. The system login configuration is handled separately (see below). For Waybar, both `~/.config/waybar/config` and `config.jsonc` point to the same tracked config. The desktop Waybar keeps the same style but hides brightness if no backlight exists; the battery module only displays on systems with a battery, and the GPU helper detects Intel or NVIDIA.
 
 ### Package categories
 
@@ -41,6 +41,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 
 ### Desktop extras
 
+- Core installs `greetd` with `tuigreet` and enables it for the **next boot**, not immediately. Type `albos02` and your password on the first login; subsequent boots remember the username, so you can enter just the password. This is a login screen, not `swaylock`: no desktop session is started before authentication. The greeter launches `start-hyprland` after a successful login and returns when you log out. Its tracked configuration is `system/greetd/config.toml`; the installer backs up a differing `/etc/greetd/config.toml` before replacing it. If another display manager is configured, the script leaves it in place and prints a warning instead. `--configs-only` configures login if the core packages are already installed. For recovery, switch to another console with Ctrl+Alt+F2 and log in there. The greeter uses the system console keymap, which can differ from the Hyprland `ch(fr)` layout; set the console keymap separately if necessary.
 - Syncthing is part of core. `setup.sh` enables its `syncthing.service` user unit, creating the autostart symlink in `~/.config/systemd/user/default.target.wants/` and starting it in the current session.
 - On every Hyprland start, `~/.local/bin/random-wallpaper` picks an image from `~/Wallpapers` (all files in that folder are linked by `managed-files.txt`). The static `hyprpaper.conf` remains as a fallback.
 - `Super+B` toggles Waybar while on the special workspace (`special:magic`); leaving that workspace shows Waybar again.
@@ -55,7 +56,7 @@ Use a private Git remote shared between the machines (the repo is not initialize
 ```sh
 cd "$HOME/arch-setup"
 git init
-git add README.md INSTALL-ARCH.md .gitignore managed-files.txt setup.sh capture-once.sh scripts packages home
+git add README.md INSTALL-ARCH.md .gitignore managed-files.txt setup.sh capture-once.sh scripts packages home system
 git commit -m 'Save reproducible Arch desktop'
 git remote add origin https://github.com/Albos02/arch-setup.git
 git push -u origin HEAD
@@ -66,7 +67,7 @@ On either computer, after changing configs or scripts:
 ```sh
 cd "$HOME/arch-setup"
 git status
-git add home packages scripts setup.sh capture-once.sh managed-files.txt README.md INSTALL-ARCH.md
+git add home packages scripts system setup.sh capture-once.sh managed-files.txt README.md INSTALL-ARCH.md
 git commit -m 'Update desktop setup'
 git push
 ```

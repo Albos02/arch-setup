@@ -10,6 +10,8 @@ pacman bluez
 pacman bluez-utils
 pacman polkit-kde-agent
 pacman hyprland
+pacman greetd
+pacman greetd-tuigreet
 pacman hyprpaper
 pacman waybar
 pacman dunst

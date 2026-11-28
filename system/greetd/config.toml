@@ -1,0 +1,8 @@
+# Authenticate before starting Hyprland. The first login asks for the username;
+# tuigreet remembers it for subsequent boots.
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --remember --greeting 'Hyprland login' --cmd start-hyprland"
+user = "greeter"
