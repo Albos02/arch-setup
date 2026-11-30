@@ -1,15 +1,57 @@
 #!/usr/bin/env bash
 
+script_dir=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+gate="$script_dir/ethernet-gate.sh"
+eth_marker="/run/waybar-ethernet-blocked"
+
 active=$(nmcli -t -f ACTIVE,SSID device wifi list | awk -F: '$1=="yes" {print $2; exit}')
 
 list=$(nmcli -t -f SSID,SIGNAL device wifi list | awk -F: '$1!="" && !seen[$1]++ {printf "%s  [%s%%]\n", $1, $2}')
 
-entries="$list\nDisconnect"
+if [ -e "$eth_marker" ]; then
+  eth_entry="Ethernet: blocked (click to allow)"
+else
+  eth_entry="Ethernet: allowed (click to block)"
+fi
+
+entries="$list\nDisconnect\n$eth_entry"
 
 selected=$(echo -e "$entries" | wofi --dmenu --prompt "Wi-Fi" --width 400 --height 400)
 
 if [ -z "$selected" ]; then
   exit 1
+fi
+
+if [ "$selected" = "$eth_entry" ]; then
+  if [ -e "$eth_marker" ]; then
+    action=unblock
+    verb="enabled"
+  else
+    action=block
+    verb="disabled"
+  fi
+
+  if [ ! -x "$gate" ]; then
+    notify-send -u critical "Wi-Fi" "Ethernet helper not found: $gate"
+    exit 1
+  fi
+
+  if output=$("$gate" "$action" 2>&1); then
+    if [ -n "$output" ]; then
+      notify-send "Wi-Fi" "Ethernet $verb ($output)"
+    else
+      notify-send "Wi-Fi" "Ethernet $verb"
+    fi
+  else
+    rc=$?
+    case "$rc" in
+      2) notify-send -u critical "Wi-Fi" "No wired Ethernet interface found" ;;
+      126 | 127) notify-send -u critical "Wi-Fi" "Ethernet toggle cancelled" ;;
+      *) notify-send -u critical "Wi-Fi" "Failed to change Ethernet state${output:+: $output}" ;;
+    esac
+    exit 1
+  fi
+  exit 0
 fi
 
 if [ "$selected" = "Disconnect" ]; then
