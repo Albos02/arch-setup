@@ -6,6 +6,7 @@ pacman sudo
 pacman linux-firmware
 pacman networkmanager
 pacman network-manager-applet
+pacman openssh
 pacman bluez
 pacman bluez-utils
 pacman polkit-kde-agent
