@@ -54,3 +54,4 @@ pacman nautilus
 pacman gvfs
 pacman gvfs-mtp
 pacman flatpak
+pacman xorg-xauth # for xauth generate :0 . trusted   when cannot find display
