@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shared helpers for scripts/install-*.sh. Source this file; do not run it directly.
 # Package lists contain one entry per line: "pacman <pkg>", "aur <pkg>" or "flatpak <app-id>".
+# Lines may have full-line or trailing comments beginning with "#".
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 aur=
@@ -86,7 +87,8 @@ install_from_list() {
   local -a pacman_pkgs=() aur_pkgs=() flatpak_apps=()
   [[ -f $file ]] || die "Missing package list: $file"
   while IFS= read -r line || [[ -n $line ]]; do
-    if [[ -z $line || $line == \#* ]]; then
+    line=${line%%#*}
+    if [[ -z $line || $line != *[![:space:]]* ]]; then
       continue
     fi
     read -r source name extra <<< "$line"
