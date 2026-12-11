@@ -10,6 +10,7 @@ if confirm 'Install core desktop and system tools?' yes; then
   sudo systemctl enable --now sshd.service
   sudo systemctl enable --now bluetooth.service
   "$repo_root/scripts/configure-login.sh"
+  "$repo_root/scripts/configure-x11.sh"
   echo 'Core tools installed.'
 else
   echo 'Skipped: core desktop and system tools'

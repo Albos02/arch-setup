@@ -33,6 +33,7 @@
 .local/bin/led-control-menu
 .local/bin/lenovo-led-control
 .local/bin/adb-wifi-setup
+.local/bin/fix-x11-display
 .local/bin/random-wallpaper
 .local/bin/toggle-waybar-special
 Wallpapers/wallpaper-001.jpg

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Repair X11 access inside a Hyprland session: create ~/.Xauthority if needed and
+# add a trusted cookie for the running Xwayland display.
+# Usage: fix-x11-display [display]   (defaults to $DISPLAY, then :0)
+set -euo pipefail
+
+auth=${XAUTHORITY:-$HOME/.Xauthority}
+display=${1:-${DISPLAY:-:0}}
+
+if ! command -v xauth >/dev/null; then
+  echo 'xauth is missing. Install it with: sudo pacman -S --needed xorg-xauth' >&2
+  exit 1
+fi
+
+# `xauth generate` needs the authority file to exist before it can write to it.
+[[ -e $auth ]] || install -m 600 /dev/null -- "$auth"
+chmod 600 -- "$auth"
+
+if ! xauth -f "$auth" generate "$display" . trusted; then
+  echo "Cannot reach an X server on $display. Start Hyprland (Xwayland) or pass the right display." >&2
+  exit 1
+fi
+echo "X11 display $display authorized in $auth"

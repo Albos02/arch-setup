@@ -145,6 +145,8 @@ install_configs() {
   done < "$root/managed-files.txt"
   # Waybar reads config; both paths lead to the SAME tracked jsonc file.
   link_file "$root/home/.config/waybar/config.jsonc" "$target_home/.config/waybar/config"
+  # X11 apps use Hyprland's Xwayland; xauth needs ~/.Xauthority to exist first.
+  "$root/scripts/configure-x11.sh"
   set_dark_mode
   if compgen -G '/sys/class/power_supply/BAT*' >/dev/null && [[ $target_home == "$(getent passwd albos02 | cut -d: -f6)" ]]; then
     if systemctl --user daemon-reload; then
