@@ -26,19 +26,54 @@ if [[ $mode != configs ]] && ! command -v pacman >/dev/null; then
   exit 1
 fi
 
+source "$root/scripts/common.sh"
+unset ARCH_SETUP_CONFIRM_ANSWER
+package_scripts=(
+  install-core.sh
+  install-browsers.sh
+  install-development.sh
+  install-office.sh
+  install-graphics.sh
+  install-media.sh
+  install-games.sh
+  install-utilities.sh
+)
+package_questions=(
+  'Install core desktop and system tools?'
+  'Install browsers (Firefox, Brave)?'
+  'Install development tools (editors, runtimes, Android, Ollama)?'
+  'Install office tools (LibreOffice, AsciiDoc)?'
+  'Install graphics tools (Blender, Inkscape, Bambu Studio)?'
+  'Install media apps (VLC, cliamp)?'
+  'Install games (Heroic, Steam, Minecraft Launcher)?'
+  'Install extra utilities (shell tools, sharing, printing, VPN)?'
+)
+package_defaults=(yes no no no no no no no)
+declare -a install_category=()
+
+select_package_categories() {
+  local i
+  echo 'Choose package categories. No installation will start until all choices are made.'
+  for i in "${!package_scripts[@]}"; do
+    if confirm "${package_questions[i]}" "${package_defaults[i]}"; then
+      install_category[i]=yes
+    else
+      install_category[i]=no
+    fi
+  done
+}
+
 install_packages() {
-  local script
-  # Core goes first: later categories may need git/base-devel for AUR builds and flatpak.
-  local -a scripts=(
-    install-core.sh
-    install-browsers.sh
-    install-development.sh
-    install-office.sh
-    install-graphics.sh
-    install-media.sh
-    install-games.sh
-    install-utilities.sh
-  )
+  local i script selected=0
+  for i in "${!package_scripts[@]}"; do
+    script=${package_scripts[i]}
+    [[ -f $root/scripts/$script ]] || { echo "Missing package script: $root/scripts/$script" >&2; exit 1; }
+    [[ ${install_category[i]:-no} == yes ]] && selected=1
+  done
+  if [[ $selected == 0 && $gpu != nvidia ]]; then
+    echo 'No package categories selected; skipping package installation.'
+    return
+  fi
   # One upgrade up front avoids partial upgrades; --needed skips installed packages.
   echo 'Upgrading the system before installing the selected package categories...'
   sudo pacman -Syu
@@ -47,11 +82,12 @@ install_packages() {
     # Only for Turing-generation or newer GPUs with the stock linux kernel.
     sudo pacman -S --needed -- intel-ucode nvidia-open nvidia-utils
   fi
-  for script in "${scripts[@]}"; do
-    [[ -f $root/scripts/$script ]] || { echo "Missing package script: $root/scripts/$script" >&2; exit 1; }
+  for i in "${!package_scripts[@]}"; do
+    [[ ${install_category[i]:-no} == yes ]] || continue
+    script=${package_scripts[i]}
     echo
     echo "==> $script"
-    "$root/scripts/$script"
+    ARCH_SETUP_CONFIRM_ANSWER=yes "$root/scripts/$script"
   done
 }
 
@@ -133,5 +169,8 @@ install_configs() {
   "$root/scripts/configure-login.sh"
 }
 
-if [[ $mode != configs ]]; then install_packages; fi
+if [[ $mode != configs ]]; then
+  select_package_categories
+  install_packages
+fi
 if [[ $mode != packages ]]; then install_configs; fi

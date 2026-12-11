@@ -16,6 +16,11 @@ die() {
 # Without a terminal, the shown default is used so scripts stay non-interactive.
 confirm() {
   local question=$1 default=${2:-no} suffix=' [y/N]' answer
+  if [[ ${ARCH_SETUP_CONFIRM_ANSWER:-} == yes ]]; then
+    return 0
+  elif [[ ${ARCH_SETUP_CONFIRM_ANSWER:-} == no ]]; then
+    return 1
+  fi
   if [[ $default == yes ]]; then
     suffix=' [Y/n]'
   fi
