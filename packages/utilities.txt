@@ -30,6 +30,8 @@ pacman cups-pdf
 pacman gparted
 pacman solaar
 pacman openrgb
+pacman linux-headers
+pacman acpi_call-dkms
 pacman kdeconnect
 pacman warpinator
 aur wireguard-gui-bin

@@ -30,6 +30,8 @@
 .local/bin/quick-menu
 .local/bin/quick-settings
 .local/bin/wofi-phone-menu
+.local/bin/led-control-menu
+.local/bin/lenovo-led-control
 .local/bin/adb-wifi-setup
 .local/bin/random-wallpaper
 .local/bin/toggle-waybar-special

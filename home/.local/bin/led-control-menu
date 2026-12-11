@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+options=$(printf '%s\n' \
+  '󰄰  Off' \
+  '󰝦  Steady' \
+  '󰑊  Breathing fast' \
+  '󰑊  Breathing medium' \
+  '󰑊  Breathing slow')
+
+selected=$(printf '%s\n' "$options" |
+  wofi --dmenu --prompt "LED Control" --width 300 --height 280 --cache-file /dev/null)
+
+case "$selected" in
+  *"Off"*)                mode=off ;;
+  *"Steady"*)             mode=steady ;;
+  *"Breathing fast"*)     mode=breathing-fast ;;
+  *"Breathing medium"*)   mode=breathing-medium ;;
+  *"Breathing slow"*)     mode=breathing-slow ;;
+  *) exit 0 ;;
+esac
+
+"$HOME/.local/bin/lenovo-led-control" "$mode"

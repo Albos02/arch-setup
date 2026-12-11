@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly expected_vendor="LENOVO"
+readonly expected_product="IdeaCentre Gaming5 17IAB7"
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "LED Control" "$1"
+  else
+    printf 'LED Control: %s\n' "$1" >&2
+  fi
+}
+
+if [[ "${1:-}" == "--root" ]]; then
+  mode="${2:-}"
+else
+  mode="${1:-}"
+fi
+
+case "$mode" in
+  off)               selector=1; label="Off" ;;
+  steady)            selector=2; label="Steady" ;;
+  breathing-fast)    selector=3; label="Breathing fast" ;;
+  breathing-medium)  selector=4; label="Breathing medium" ;;
+  breathing-slow)    selector=5; label="Breathing slow" ;;
+  *) echo "Usage: $0 off|steady|breathing-fast|breathing-medium|breathing-slow" >&2; exit 2 ;;
+esac
+
+if [[ "${1:-}" == "--root" ]]; then
+  [[ $EUID -eq 0 ]] || { echo "Privileged mode requires root" >&2; exit 1; }
+  [[ $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) == "$expected_vendor" &&
+     $(cat /sys/class/dmi/id/product_version 2>/dev/null) == "$expected_product" ]] || {
+    echo "Refusing LED writes: this is not the supported Lenovo IdeaCentre Gaming 5 17IAB7." >&2
+    exit 1
+  }
+
+  loaded_here=0
+  if [[ ! -e /proc/acpi/call ]]; then
+    /usr/bin/modprobe acpi_call || {
+      echo "acpi_call is unavailable. Install the arch-setup Utilities packages (linux-headers and acpi_call-dkms)." >&2
+      exit 1
+    }
+    loaded_here=1
+  fi
+  cleanup() {
+    if [[ $loaded_here == 1 ]]; then
+      /usr/bin/modprobe -r acpi_call || true
+    fi
+  }
+  trap cleanup EXIT
+
+  printf '%s\n' "\\WMI2.WMG0 0 0x0f $((selector << 8))" > /proc/acpi/call
+  result=$(cat /proc/acpi/call)
+  [[ $result != Error:* ]] || { echo "SetLED failed: $result" >&2; exit 1; }
+
+  printf '%s\n' '\WMI2.WMG0 0 0x10 0' > /proc/acpi/call
+  state=$(cat /proc/acpi/call)
+  [[ $state != Error:* ]] || { echo "LED readback failed: $state" >&2; exit 1; }
+  printf '%s — firmware state %s\n' "$label" "$state"
+  exit 0
+fi
+
+[[ $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) == "$expected_vendor" &&
+   $(cat /sys/class/dmi/id/product_version 2>/dev/null) == "$expected_product" ]] || {
+  notify "Unsupported computer model"
+  exit 1
+}
+
+if ! command -v pkexec >/dev/null; then
+  notify "pkexec is unavailable; install the Polkit agent from the Core packages."
+  exit 1
+fi
+
+script_path=$(readlink -f -- "$0")
+if result=$(pkexec "$script_path" --root "$mode" 2>&1); then
+  notify "$result"
+else
+  notify "$result"
+  exit 1
+fi

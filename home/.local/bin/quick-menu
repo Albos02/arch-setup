@@ -40,6 +40,10 @@ else
 fi
 
 entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n${dark_label}\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
+if [[ -r /sys/class/dmi/id/product_version ]] &&
+   [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
+  entries+="\n󰛨  LED Control"
+fi
 if compgen -G '/sys/class/backlight/*/brightness' >/dev/null; then
   entries+="\n󰌵  Screen OFF"
 fi
@@ -56,6 +60,9 @@ case "$selected" in
     ;;
   *"Phone Tools"*)
     ~/.local/bin/wofi-phone-menu
+    ;;
+  *"LED Control"*)
+    "$HOME/.local/bin/led-control-menu"
     ;;
   *"WiFi"*)
     nmcli radio wifi toggle
