@@ -3,6 +3,11 @@
 # Ensure bluetooth power is on
 bluetoothctl power on >/dev/null 2>&1
 
+if [[ -n "$1" ]]; then
+    bluetoothctl connect "$1"
+    exit $?
+fi
+
 devices=()
 i=1
 while IFS= read -r line; do

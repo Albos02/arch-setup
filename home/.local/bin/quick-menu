@@ -2,6 +2,45 @@
 
 LID_OVERRIDE="/etc/systemd/logind.conf.d/lid-switch.conf"
 
+bluetooth_device_menu() {
+  local mac name label selected
+  local -a devices=() labels=()
+  local connected_macs
+
+  connected_macs=$(bluetoothctl devices Connected 2>/dev/null | awk '{print $2}')
+  while read -r _ mac name; do
+    [[ -z "$mac" ]] && continue
+    if grep -Fxq "$mac" <<< "$connected_macs"; then
+      label="󰂱  $name  ($mac)"
+    else
+      label="󰂯  $name  ($mac)"
+    fi
+    devices+=("$mac")
+    labels+=("$label")
+  done < <(bluetoothctl devices Paired 2>/dev/null)
+
+  if [[ ${#devices[@]} -eq 0 ]]; then
+    notify-send "Bluetooth" "No paired devices found."
+    return
+  fi
+
+  selected=$(printf '%s\n' "${labels[@]}" |
+    wofi --dmenu --prompt "Bluetooth Devices" --width 380 --height 420 --cache-file /dev/null)
+  [[ -z "$selected" ]] && return
+
+  for i in "${!labels[@]}"; do
+    if [[ "${labels[$i]}" == "$selected" ]]; then
+      mac="${devices[$i]}"
+      if bluetoothctl devices Connected 2>/dev/null | awk '{print $2}' | grep -Fxq "$mac"; then
+        "$HOME/.local/bin/bt-disconnect" "$mac"
+      else
+        "$HOME/.local/bin/bt-connect" "$mac"
+      fi
+      return
+    fi
+  done
+}
+
 # -- Detect current states for dynamic menu labels --
 
 wifi_label="Toggle WiFi"
@@ -39,7 +78,7 @@ else
   lid_label="  Lid-Close: Suspend  "
 fi
 
-entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n${dark_label}\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
+entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
 if [[ -r /sys/class/dmi/id/product_version ]] &&
    [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
   entries+="\n󰛨  LED Control"
@@ -52,7 +91,7 @@ if [ -e /sys/class/power_supply/BAT0 ] || [ -e /sys/class/power_supply/BAT1 ]; t
 fi
 entries+="\n󰌾  Lock\n  Power Menu"
 
-selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 280 --height 420 --cache-file /dev/null)
+selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 300 --height 480 --cache-file /dev/null)
 
 case "$selected" in
   "⚙  Quick Settings")
@@ -66,6 +105,9 @@ case "$selected" in
     ;;
   *"WiFi"*)
     nmcli radio wifi toggle
+    ;;
+  *"Bluetooth Devices"*)
+    bluetooth_device_menu
     ;;
   *"Bluetooth"*)
     if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
