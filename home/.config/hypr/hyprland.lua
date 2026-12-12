@@ -357,8 +357,8 @@ hl.bind(mainMod .. " + SHIFT + V", function ()
   })
 end)
 hl.on("workspace.active", function (ws)
-  -- Bring Waybar back when leaving the special workspace with it hidden.
-  hl.exec_cmd("/home/albos02/.local/bin/toggle-waybar-special --restore")
+  -- Apply the visibility remembered for the newly active workspace.
+  hl.exec_cmd("/home/albos02/.local/bin/toggle-waybar-special --sync")
   for addr in pairs(followWork) do
     local win = hl.get_window("address:" .. addr)
     if win and win.workspace and win.workspace.id ~= ws.id then
@@ -398,7 +398,7 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("/home/albos02/.local/bin/brightness-swayosd up"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("/home/albos02/.local/bin/brightness-swayosd down"), { locked = true, repeating = true })
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("/home/albos02/.config/waybar/power-menu.sh"))
--- Hide/show Waybar while on the special workspace.
+-- Toggle Waybar for this workspace; its visibility is remembered when switching.
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("/home/albos02/.local/bin/toggle-waybar-special"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("/home/albos02/.local/bin/brightness-zero"))
 

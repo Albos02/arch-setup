@@ -47,7 +47,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 - Syncthing is part of core. `setup.sh` enables its `syncthing.service` user unit, creating the autostart symlink in `~/.config/systemd/user/default.target.wants/` and starting it in the current session.
 - On every Hyprland start, `~/.local/bin/random-wallpaper` picks an image from `~/Wallpapers` (all files in that folder are linked by `managed-files.txt`). The static `hyprpaper.conf` remains as a fallback.
 - X11 apps run through Hyprland's Xwayland, normally on `$DISPLAY` `:0`. Setup creates `~/.Xauthority` with mode `0600` and authorizes the current display, so `xauth generate :0 . trusted` no longer prints `file ~/.Xauthority does not exist` (it is a one-time warning; the command already worked). If an X11 app still says it cannot open the display, run `fix-x11-display` (from `~/.local/bin`); it creates the file if needed and trusts the running display.
-- `Super+B` toggles Waybar while on the special workspace (`special:magic`); leaving that workspace shows Waybar again.
+- `Super+B` toggles Waybar on the current workspace; its visibility is remembered when switching between workspaces.
 - On the Lenovo IdeaCentre Gaming 5 17IAB7, `Super+Alt+Space` → **LED Control** offers Off, Steady, and fast/medium/slow breathing effects. The optional Utilities packages install `acpi_call-dkms` and matching Linux headers; each selection uses Polkit for a fixed, model-checked WMI call through `acpi_call` (loaded temporarily when needed).
 - `.bashrc` is managed and defines `c` as an alias for `opencode` (alongside the existing opencode PATH entry).
 
