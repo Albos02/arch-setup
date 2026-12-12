@@ -78,7 +78,7 @@ else
   lid_label="  Lid-Close: Suspend  "
 fi
 
-entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
+entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
 if [[ -r /sys/class/dmi/id/product_version ]] &&
    [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
   entries+="\n󰛨  LED Control"
@@ -102,6 +102,9 @@ case "$selected" in
     ;;
   *"LED Control"*)
     "$HOME/.local/bin/led-control-menu"
+    ;;
+  *"Wallpaper"*)
+    "$HOME/.local/bin/wallpaper-menu"
     ;;
   *"WiFi"*)
     nmcli radio wifi toggle

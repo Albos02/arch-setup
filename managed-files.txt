@@ -37,6 +37,7 @@
 .local/bin/adb-wifi-setup
 .local/bin/fix-x11-display
 .local/bin/random-wallpaper
+.local/bin/wallpaper-menu
 .local/bin/toggle-waybar-special
 Wallpapers/wallpaper-001.jpg
 Wallpapers/wallpaper-002.jpg

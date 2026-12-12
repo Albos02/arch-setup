@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pick a random wallpaper from ~/Wallpapers whenever Hyprland starts.
+# Pick a random wallpaper on startup, or apply a selected image.
 set -euo pipefail
 
 wallpaper_dir="$HOME/Wallpapers"
@@ -14,6 +14,19 @@ if ((${#images[@]} == 0)); then
 fi
 
 chosen=${images[RANDOM % ${#images[@]}]}
+if (($# > 0)); then
+  chosen=
+  for image in "${images[@]}"; do
+    if [[ $image == "$1" ]]; then
+      chosen=$image
+      break
+    fi
+  done
+  if [[ -z $chosen ]]; then
+    echo "Not a wallpaper in $wallpaper_dir: $1" >&2
+    exit 1
+  fi
+fi
 
 # hyprpaper is started in parallel by Hyprland; retry while its IPC comes up.
 for _ in {1..50}; do
@@ -25,4 +38,7 @@ for _ in {1..50}; do
   sleep 0.1
 done
 echo 'Could not apply a wallpaper through hyprpaper; keeping the configured one.' >&2
+if (($# > 0)); then
+  exit 1
+fi
 exit 0
