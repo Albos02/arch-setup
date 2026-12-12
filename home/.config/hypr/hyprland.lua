@@ -63,11 +63,12 @@ local menu        = "wofi --show drun"
 hl.on("hyprland.start", function ()
   -- Choose the connected 4K display after Hyprland has discovered its outputs.
   hl.exec_cmd("/home/albos02/.local/bin/primary-4k-monitor")
-  hl.exec_cmd("waybar")
+  -- Prepare the saved theme (including Waybar's imported palette) before its
+  -- first launch; later palette changes are picked up by Waybar's CSS watcher.
+  hl.exec_cmd("/home/albos02/.local/bin/theme-menu --apply-current && (waybar &) && dunst -conf /home/albos02/.config/arch-setup/dunstrc")
   hl.exec_cmd("hyprpaper")
   -- hyprpaper retries IPC until it is ready, so startup order is safe.
   hl.exec_cmd("/home/albos02/.local/bin/random-wallpaper")
-  hl.exec_cmd("dunst")
   hl.exec_cmd("nm-applet")
   hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
   hl.exec_cmd("swayosd-server --style /home/albos02/.config/swayosd/style.css --top-margin 0.9")
@@ -114,6 +115,45 @@ hl.env("SDL_VIDEO_DRIVER", "wayland")
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Read the saved desktop theme so Hyprland's border colors are correct on
+-- startup and after theme-menu reloads this config.
+local savedTheme = "Default"
+if io and io.open then
+    local themeFile = io.open("/home/albos02/.config/arch-setup/theme", "r")
+    if themeFile then
+        savedTheme = themeFile:read("*l") or savedTheme
+        themeFile:close()
+    end
+end
+
+local themeBorders = {
+    ["Default"] = {
+        active = { "rgba(ff4444ee)", "rgba(00ff99ee)" },
+        inactive = "rgba(595959aa)",
+    },
+    ["Nothing OS"] = {
+        active = { "rgba(eeeeeeff)", "rgba(e53935ff)" },
+        inactive = "rgba(777777aa)",
+    },
+    ["Nothing OS 2"] = {
+        active = { "rgba(ff6b00ff)", "rgba(ff6b00ff)" },
+        inactive = "rgba(666666aa)",
+    },
+    ["Nothing OS 3"] = {
+        active = { "rgba(eeeeeeff)", "rgba(d71920ff)" },
+        inactive = "rgba(555555aa)",
+    },
+    ["Nothing OS 4"] = {
+        active = { "rgba(d92a22ff)", "rgba(333333ff)" },
+        inactive = "rgba(77756faa)",
+    },
+    ["Nothing OS 4 (DARK)"] = {
+        active = { "rgba(d92a22ff)", "rgba(eeeeebff)" },
+        inactive = "rgba(777773aa)",
+    },
+}
+local borderTheme = themeBorders[savedTheme] or themeBorders["Default"]
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
@@ -123,8 +163,8 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45 },
-            inactive_border = "rgba(595959aa)",
+            active_border   = { colors = borderTheme.active, angle = 45 },
+            inactive_border = borderTheme.inactive,
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps

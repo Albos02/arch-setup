@@ -4,3 +4,5 @@
 __pycache__/
 .DS_Store
 diffs.md
+home/.config/waybar/theme-colors.css
+home/.config/waybar/theme-overrides.css

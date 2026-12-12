@@ -18,6 +18,7 @@
 .config/waybar/power-supply-menu.sh
 .config/waybar/power-history
 .config/foot/foot.ini
+.config/kitty/kitty.conf
 .config/wofi/config
 .config/wofi/style.css
 .config/dunst/dunstrc
@@ -30,6 +31,7 @@
 .local/bin/bt-connect
 .local/bin/bt-disconnect
 .local/bin/quick-menu
+.local/bin/theme-menu
 .local/bin/quick-settings
 .local/bin/wofi-phone-menu
 .local/bin/led-control-menu
@@ -45,3 +47,15 @@ Wallpapers/wallpaper-003.jpg
 Wallpapers/wallpaper-004.jpg
 Wallpapers/wallpaper-005.jpg
 Wallpapers/wallpaper-006.jpg
+Wallpapers/wallpaper-light-007.jpg
+Wallpapers/wallpaper-light-008.png
+Wallpapers/wallpaper-light-009.png
+Wallpapers/wallpaper-light-010.png
+Wallpapers/wallpaper-light-011.png
+Wallpapers/wallpaper-light-012.png
+Wallpapers/wallpaper-dark-013.jpg
+Wallpapers/wallpaper-dark-014.png
+Wallpapers/wallpaper-dark-015.png
+Wallpapers/wallpaper-dark-016.png
+Wallpapers/wallpaper-dark-017.png
+Wallpapers/wallpaper-dark-018.png

@@ -13,3 +13,4 @@ allow_images=true
 insensitive=true
 sort_order=default
 grab=true
+stylesheet=theme-style.css

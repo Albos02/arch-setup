@@ -216,6 +216,229 @@ scale highlight {
 }
 """
 
+config_home = os.environ.get("XDG_CONFIG_HOME", os.path.join(os.path.expanduser("~"), ".config"))
+try:
+    with open(os.path.join(config_home, "arch-setup", "theme"), encoding="utf-8") as theme_file:
+        active_theme = theme_file.read().strip()
+except OSError:
+    active_theme = "Default"
+
+theme_colors = {
+    "Default": ("#00c8ff", "rgba(0,200,255,0.25)", "rgba(0,200,255,0.35)", "rgba(20, 20, 28, 0.95)"),
+    "Nothing OS": ("#e53935", "rgba(229,57,53,0.25)", "rgba(229,57,53,0.35)", "rgba(12, 13, 15, 0.97)"),
+    "Nothing OS 2": ("#ff6b00", "rgba(255,107,0,0.25)", "rgba(255,107,0,0.35)", "rgba(8, 8, 8, 0.98)"),
+    "Nothing OS 3": ("#d71920", "rgba(215,25,32,0.25)", "rgba(215,25,32,0.35)", "rgba(15, 15, 15, 0.98)"),
+    "Nothing OS 4": ("#d92a22", "rgba(217,42,34,0.14)", "rgba(217,42,34,0.24)", "rgba(242, 241, 237, 0.99)"),
+    "Nothing OS 4 (DARK)": ("#e23830", "rgba(226,56,48,0.16)", "rgba(226,56,48,0.26)", "rgba(25, 26, 25, 0.99)"),
+}
+accent, active_surface, active_hover, panel_background = theme_colors.get(active_theme, theme_colors["Default"])
+CSS = (
+    CSS.replace("#00c8ff", accent)
+    .replace("rgba(0,200,255,0.25)", active_surface)
+    .replace("rgba(0,200,255,0.35)", active_hover)
+    .replace("rgba(20, 20, 28, 0.95)", panel_background)
+)
+if active_theme == "Nothing OS 4":
+    CSS += """
+window, box.quicksettings, label {
+  font-family: "Inter", "Noto Sans", sans-serif;
+  color: #252522;
+}
+window {
+  border: 1px solid rgba(35,34,30,0.18);
+  border-radius: 8px;
+}
+box.quicksettings { padding: 20px; }
+.label-section {
+  color: #77756f;
+  letter-spacing: 1px;
+}
+.toggle-btn, .power-btn {
+  background: #e7e5de;
+  border: 1px solid rgba(35,34,30,0.1);
+  border-radius: 8px;
+  color: #252522;
+}
+.toggle-btn:hover, .power-btn:hover {
+  background: #dcdad2;
+}
+.toggle-btn.active {
+  background: #d92a22;
+  border-color: #d92a22;
+  color: #ffffff;
+  font-weight: bold;
+}
+.toggle-btn.active:hover {
+  background: #c32620;
+}
+.power-btn {
+  color: #c32620;
+  font-weight: bold;
+}
+.media-box {
+  background: #e7e5de;
+  border: 1px solid rgba(35,34,30,0.1);
+  border-radius: 8px;
+}
+.media-label {
+  color: #252522;
+}
+scale trough {
+  background: rgba(37,37,34,0.16);
+}
+"""
+elif active_theme == "Nothing OS 4 (DARK)":
+    CSS += """
+window, box.quicksettings, label {
+  font-family: "Inter", "Noto Sans", sans-serif;
+  color: #eeede7;
+}
+window {
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 8px;
+}
+box.quicksettings { padding: 20px; }
+.label-section {
+  color: #92918b;
+  letter-spacing: 1px;
+}
+.toggle-btn, .power-btn {
+  background: #2b2c2a;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px;
+  color: #eeede7;
+}
+.toggle-btn:hover, .power-btn:hover {
+  background: #393a37;
+}
+.toggle-btn.active {
+  background: #e23830;
+  border-color: #e23830;
+  color: #ffffff;
+  font-weight: bold;
+}
+.toggle-btn.active:hover {
+  background: #f0524a;
+}
+.power-btn {
+  color: #f0524a;
+  font-weight: bold;
+}
+.media-box {
+  background: #2b2c2a;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px;
+}
+.media-label {
+  color: #eeede7;
+}
+scale trough {
+  background: rgba(255,255,255,0.16);
+}
+"""
+elif active_theme == "Nothing OS 2":
+    CSS += """
+window {
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.toggle-btn {
+  border-radius: 18px;
+}
+.toggle-btn.active {
+  background: #f2f2f2;
+  color: #111111;
+}
+.toggle-btn.active:hover {
+  background: #ffffff;
+}
+.power-btn {
+  border-radius: 16px;
+}
+.media-box {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+"""
+elif active_theme == "Nothing OS 3":
+    CSS += """
+window {
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 24px;
+  color: #f3f3f1;
+  font-family: "Inter", "Noto Sans", sans-serif;
+}
+box.quicksettings {
+  padding: 20px;
+}
+.label-section {
+  color: #a2a2a0;
+  letter-spacing: 2px;
+}
+.theme-heading {
+  color: #f3f3f1;
+  font-size: 18px;
+  font-weight: 700;
+}
+.toggle-btn {
+  background: #292929;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px;
+  color: #f3f3f1;
+  font-weight: 600;
+}
+.toggle-btn:hover, .power-btn:hover {
+  background: #414141;
+}
+.toggle-btn.active {
+  background: #eeeeec;
+  border-color: #eeeeec;
+  color: #111111;
+}
+.toggle-btn.active:hover {
+  background: #ffffff;
+}
+scale trough {
+  min-height: 8px;
+  border-radius: 8px;
+  background: #414141;
+}
+scale slider {
+  background: #eeeeec;
+}
+scale highlight, .progress-bar fill {
+  background: #d71920;
+}
+.power-btn, .media-box, .theme-picker {
+  background: #292929;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 16px;
+}
+.power-btn.shutdown {
+  color: #ed4247;
+}
+.theme-picker {
+  color: #f3f3f1;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.theme-picker:hover {
+  background: #414141;
+}
+.media-label {
+  color: #f3f3f1;
+}
+levelbar trough {
+  background: #414141;
+  border: none;
+  border-radius: 6px;
+}
+levelbar block.filled {
+  background: #eeeeec;
+  border: none;
+  border-radius: 6px;
+}
+"""
+
 # ── App ──────────────────────────────────────────────────────────────
 class QuickSettings(Gtk.Window):
     def __init__(self):
@@ -247,6 +470,11 @@ class QuickSettings(Gtk.Window):
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         main.get_style_context().add_class("quicksettings")
         self.add(main)
+
+        if active_theme == "Nothing OS 3":
+            heading = Gtk.Label(label="●  NOTHING  /  03", xalign=0)
+            heading.get_style_context().add_class("theme-heading")
+            main.pack_start(heading, False, False, 0)
 
         # ── Audio ──
         sep1 = Gtk.Label(label="AUDIO")
@@ -433,7 +661,17 @@ class QuickSettings(Gtk.Window):
 
         main.pack_start(power_box, False, False, 0)
 
+        theme_btn = Gtk.Button(label=f"THEMES   ·   {active_theme}")
+        theme_btn.get_style_context().add_class("theme-picker")
+        theme_btn.connect("clicked", self.open_themes)
+        main.pack_start(theme_btn, False, False, 0)
+
         self.connect("focus-out-event", lambda w, e: self.close())
+
+    def open_themes(self, button):
+        self.close()
+        subprocess.Popen([os.path.join(os.path.expanduser("~"), ".local/bin/theme-menu")],
+                         start_new_session=True)
 
     def on_key(self, w, ev):
         if ev.keyval == Gdk.KEY_Escape:

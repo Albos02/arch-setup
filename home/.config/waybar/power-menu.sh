@@ -24,7 +24,7 @@ case "$selected" in
     loginctl terminate-user "$USER"
     ;;
   "󰌾 Lock")
-    swaylock --color 000000
+    swaylock --config "$HOME/.config/arch-setup/swaylock.conf"
     ;;
   "󰌵 Screen OFF")
     "$HOME/.local/bin/brightness-zero"

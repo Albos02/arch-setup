@@ -1,0 +1,1030 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+state_dir="$config_home/arch-setup"
+state_file="$state_dir/theme"
+waybar_dir="$config_home/waybar"
+wofi_dir="$config_home/wofi"
+
+apply_theme() {
+  local theme="$1"
+  local active_border inactive_border
+
+  mkdir -p "$state_dir" "$waybar_dir" "$wofi_dir" "$config_home/arch-setup"
+  local previous=""
+  [[ ! -f "$state_file" ]] || previous=$(<"$state_file")
+  printf '%s\n' "$theme" > "$state_file"
+
+  case "$theme" in
+    "Nothing OS")
+      active_border="rgba(eeeeeeff) rgba(e53935ff) 45deg"
+      inactive_border="rgba(777777aa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(12, 13, 15, 0.96);
+@define-color text #f2f2f2;
+@define-color bar_border rgba(255, 255, 255, 0.14);
+@define-color tooltip_bg rgba(18, 19, 21, 0.98);
+@define-color tooltip_border rgba(255, 255, 255, 0.2);
+@define-color module_bg rgba(38, 39, 41, 0.72);
+@define-color module_border rgba(255, 255, 255, 0.1);
+@define-color workspace_bg rgba(27, 28, 30, 0.82);
+@define-color muted #929292;
+@define-color hover_text #ffffff;
+@define-color hover_bg rgba(255, 255, 255, 0.12);
+@define-color module_hover_bg rgba(255, 255, 255, 0.14);
+@define-color accent #e53935;
+@define-color accent_text #111111;
+@define-color accent_module_bg rgba(229, 57, 53, 0.16);
+@define-color accent_module_hover rgba(229, 57, 53, 0.28);
+@define-color accent_module_hover_text #ffffff;
+@define-color empty_workspace #626262;
+@define-color workspace_text #eeeeee;
+@define-color workspace_active_bg rgba(229, 57, 53, 0.2);
+@define-color workspace_active_border rgba(229, 57, 53, 0.42);
+@define-color urgent_text #111111;
+@define-color danger #ff514b;
+@define-color accent_soft rgba(229, 57, 53, 0.16);
+@define-color accent_hover rgba(229, 57, 53, 0.28);
+@define-color warning #f0b35b;
+@define-color warning_border rgba(240, 179, 91, 0.4);
+@define-color danger_soft rgba(255, 81, 75, 0.16);
+@define-color danger_border rgba(255, 81, 75, 0.4);
+@define-color power_bg rgba(255, 81, 75, 0.14);
+@define-color power_border rgba(255, 81, 75, 0.22);
+@define-color recording_border rgba(255, 81, 75, 0.36);
+@define-color tray_attention_bg rgba(255, 81, 75, 0.18);
+@define-color success #a7d46f;
+@define-color success_text #171b1d;
+@define-color danger_hover_text #ffd9d7;
+@define-color danger_hover rgba(255, 81, 75, 0.28);
+@define-color recording #ff716b;
+@define-color hover_border rgba(255, 255, 255, 0.2);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+/* Nothing OS: monochrome surfaces and the signature red accent. */
+window#waybar:not(.hidden) {
+  background: transparent;
+  border: none;
+}
+
+window#waybar:not(.hidden) > box {
+  background: transparent;
+}
+
+window#waybar #clock {
+  background: rgba(229, 57, 53, 0.12);
+  color: #f2f2f2;
+}
+
+window#waybar #workspaces button.active {
+  color: #111111;
+  background: #e53935;
+  border-color: #e53935;
+}
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border #e53935;
+@define-color menu_bg rgba(12, 13, 15, 0.97);
+@define-color menu_input_border rgba(255, 255, 255, 0.2);
+@define-color menu_input_bg #252628;
+@define-color menu_text #f2f2f2;
+@define-color menu_selected #e53935;
+CSS
+      ;;
+    "Nothing OS 3")
+      active_border="rgba(eeeeeeff) rgba(d71920ff) 45deg"
+      inactive_border="rgba(555555aa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(15, 15, 15, 0.97);
+@define-color text #f3f3f1;
+@define-color bar_border rgba(255, 255, 255, 0.12);
+@define-color tooltip_bg rgba(22, 22, 22, 0.98);
+@define-color tooltip_border rgba(255, 255, 255, 0.22);
+@define-color module_bg rgba(39, 39, 39, 0.96);
+@define-color module_border rgba(255, 255, 255, 0.09);
+@define-color workspace_bg rgba(34, 34, 34, 0.98);
+@define-color muted #a2a2a0;
+@define-color hover_text #ffffff;
+@define-color hover_bg rgba(255, 255, 255, 0.12);
+@define-color module_hover_bg rgba(255, 255, 255, 0.13);
+@define-color accent #d71920;
+@define-color accent_text #ffffff;
+@define-color accent_module_bg rgba(215, 25, 32, 0.16);
+@define-color accent_module_hover rgba(215, 25, 32, 0.28);
+@define-color accent_module_hover_text #ffffff;
+@define-color empty_workspace #777777;
+@define-color workspace_text #f3f3f1;
+@define-color workspace_active_bg rgba(255, 255, 255, 0.08);
+@define-color workspace_active_border rgba(255, 255, 255, 0.13);
+@define-color urgent_text #ffffff;
+@define-color danger #ed4247;
+@define-color accent_soft rgba(215, 25, 32, 0.14);
+@define-color accent_hover rgba(215, 25, 32, 0.24);
+@define-color warning #f3be79;
+@define-color warning_border rgba(243, 190, 121, 0.38);
+@define-color danger_soft rgba(237, 66, 71, 0.16);
+@define-color danger_border rgba(237, 66, 71, 0.42);
+@define-color power_bg rgba(215, 25, 32, 0.15);
+@define-color power_border rgba(215, 25, 32, 0.32);
+@define-color recording_border rgba(237, 66, 71, 0.45);
+@define-color tray_attention_bg rgba(215, 25, 32, 0.2);
+@define-color success #eeeeec;
+@define-color success_text #111111;
+@define-color danger_hover_text #ffffff;
+@define-color danger_hover rgba(237, 66, 71, 0.28);
+@define-color recording #ed4247;
+@define-color hover_border rgba(255, 255, 255, 0.2);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+/* Nothing OS 3: modular grayscale tiles, restrained red signals, readable type. */
+window#waybar:not(.hidden) {
+  background: transparent;
+  border: none;
+}
+window#waybar:not(.hidden) > box {
+  background: transparent;
+}
+window#waybar #workspaces,
+window#waybar #clock,
+window#waybar #cpu,
+window#waybar #memory,
+window#waybar #disk,
+window#waybar #network,
+window#waybar #custom-volume,
+window#waybar #custom-brightness,
+window#waybar #battery,
+window#waybar #custom-gpu,
+window#waybar #custom-updates,
+window#waybar #bluetooth,
+window#waybar #custom-weather,
+window#waybar #custom-media,
+window#waybar #custom-power,
+window#waybar #custom-omarchy,
+window#waybar #group-tray-expander {
+  border-radius: 16px;
+  margin: 4px 3px;
+}
+window#waybar #clock {
+  background: #eeeeec;
+  color: #111111;
+  border-color: #eeeeec;
+  letter-spacing: 1px;
+}
+window#waybar #clock:hover {
+  background: #ffffff;
+}
+window#waybar #workspaces button {
+  border-radius: 11px;
+}
+window#waybar #workspaces button.active {
+  background: #eeeeec;
+  border-color: #eeeeec;
+  color: #111111;
+}
+window#waybar #workspaces button.urgent {
+  background: @accent;
+  border-color: @accent;
+  color: #ffffff;
+}
+window#waybar #custom-omarchy,
+window#waybar #custom-power,
+window#waybar #custom-screenrecording-indicator.active {
+  color: @accent;
+}
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border #555555;
+@define-color menu_bg rgba(15, 15, 15, 0.98);
+@define-color menu_input_border rgba(255, 255, 255, 0.28);
+@define-color menu_input_bg #292929;
+@define-color menu_text #f3f3f1;
+@define-color menu_selected #d71920;
+CSS
+      ;;
+    Default)
+      active_border="rgba(33ccffee) rgba(00ff99ee) 45deg"
+      inactive_border="rgba(595959aa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(17, 19, 30, 0.94);
+@define-color text #c8cde2;
+@define-color bar_border rgba(122, 162, 247, 0.16);
+@define-color tooltip_bg rgba(24, 27, 41, 0.98);
+@define-color tooltip_border rgba(122, 162, 247, 0.2);
+@define-color module_bg rgba(39, 43, 61, 0.62);
+@define-color module_border rgba(122, 162, 247, 0.1);
+@define-color workspace_bg rgba(31, 35, 51, 0.72);
+@define-color muted #747d9b;
+@define-color hover_text #d6daf0;
+@define-color hover_bg rgba(122, 162, 247, 0.14);
+@define-color module_hover_bg rgba(122, 162, 247, 0.16);
+@define-color accent #7aa2f7;
+@define-color accent_text #11131e;
+@define-color accent_module_bg rgba(122, 162, 247, 0.16);
+@define-color accent_module_hover rgba(122, 162, 247, 0.26);
+@define-color accent_module_hover_text #e0e4fa;
+@define-color empty_workspace #545d78;
+@define-color workspace_text #a9c1f5;
+@define-color workspace_active_bg rgba(122, 162, 247, 0.16);
+@define-color workspace_active_border rgba(122, 162, 247, 0.28);
+@define-color urgent_text #17121a;
+@define-color danger #f7768e;
+@define-color accent_soft rgba(122, 162, 247, 0.12);
+@define-color accent_hover rgba(122, 162, 247, 0.2);
+@define-color warning #e0af68;
+@define-color warning_border rgba(224, 175, 104, 0.35);
+@define-color danger_soft rgba(247, 118, 142, 0.14);
+@define-color danger_border rgba(247, 118, 142, 0.4);
+@define-color power_bg rgba(247, 118, 142, 0.12);
+@define-color power_border rgba(247, 118, 142, 0.18);
+@define-color recording_border rgba(247, 118, 142, 0.32);
+@define-color tray_attention_bg rgba(247, 118, 142, 0.16);
+@define-color success #9ece6a;
+@define-color success_text #171b1d;
+@define-color danger_hover_text #ffd5dc;
+@define-color danger_hover rgba(247, 118, 142, 0.24);
+@define-color recording #ff8fa3;
+@define-color hover_border rgba(122, 162, 247, 0.2);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+/* The default desktop keeps its original Waybar layout and styling. */
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border #7c3aed;
+@define-color menu_bg rgba(23, 23, 23, 0.95);
+@define-color menu_input_border #3f3f46;
+@define-color menu_input_bg #27272a;
+@define-color menu_text #d4d4d8;
+@define-color menu_selected #7c3aed;
+CSS
+      ;;
+    "Nothing OS 2")
+      active_border="rgba(ff6b00ff) rgba(ff6b00ff) 45deg"
+      inactive_border="rgba(666666aa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(7, 7, 7, 0.96);
+@define-color text #eeeeee;
+@define-color bar_border rgba(255, 255, 255, 0.08);
+@define-color tooltip_bg rgba(12, 12, 12, 0.98);
+@define-color tooltip_border rgba(255, 255, 255, 0.12);
+@define-color module_bg rgba(8, 8, 8, 0.96);
+@define-color module_border rgba(255, 255, 255, 0.08);
+@define-color workspace_bg rgba(8, 8, 8, 0.96);
+@define-color muted #777777;
+@define-color hover_text #ffffff;
+@define-color hover_bg rgba(255, 255, 255, 0.1);
+@define-color module_hover_bg rgba(255, 255, 255, 0.1);
+@define-color accent #ff6b00;
+@define-color accent_text #111111;
+@define-color accent_module_bg rgba(255, 107, 0, 0.12);
+@define-color accent_module_hover rgba(255, 107, 0, 0.22);
+@define-color accent_module_hover_text #ffffff;
+@define-color empty_workspace #555555;
+@define-color workspace_text #bdbdbd;
+@define-color workspace_active_bg transparent;
+@define-color workspace_active_border transparent;
+@define-color urgent_text #111111;
+@define-color danger #ff6b00;
+@define-color accent_soft rgba(255, 107, 0, 0.12);
+@define-color accent_hover rgba(255, 107, 0, 0.22);
+@define-color warning #ff9a43;
+@define-color warning_border rgba(255, 154, 67, 0.4);
+@define-color danger_soft rgba(255, 107, 0, 0.14);
+@define-color danger_border rgba(255, 107, 0, 0.38);
+@define-color power_bg rgba(255, 107, 0, 0.12);
+@define-color power_border rgba(255, 107, 0, 0.18);
+@define-color recording_border rgba(255, 107, 0, 0.32);
+@define-color tray_attention_bg rgba(255, 107, 0, 0.16);
+@define-color success #b8d98b;
+@define-color success_text #101010;
+@define-color danger_hover_text #ffffff;
+@define-color danger_hover rgba(255, 107, 0, 0.26);
+@define-color recording #ff8a33;
+@define-color hover_border rgba(255, 107, 0, 0.3);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+/* Floating black capsules, orange status accents and a compact mono rhythm. */
+window#waybar:not(.hidden) {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar:not(.hidden) > box {
+  background: transparent;
+}
+
+window#waybar #workspaces,
+window#waybar #window,
+window#waybar #custom-media,
+window#waybar #clock,
+window#waybar #cpu,
+window#waybar #memory,
+window#waybar #disk,
+window#waybar #network,
+window#waybar #custom-volume,
+window#waybar #custom-brightness,
+window#waybar #battery,
+window#waybar #custom-power,
+window#waybar #custom-omarchy,
+window#waybar #custom-weather,
+window#waybar #custom-gpu,
+window#waybar #custom-updates,
+window#waybar #bluetooth,
+window#waybar #custom-screenrecording-indicator,
+window#waybar #group-tray-expander {
+  background: @module_bg;
+  color: @text;
+  border: 1px solid @module_border;
+  border-radius: 999px;
+  margin: 4px 2px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+window#waybar #window {
+  background: transparent;
+  border-color: transparent;
+  padding: 0 6px;
+}
+
+window#waybar #clock {
+  color: @text;
+  border-bottom: 2px solid @accent;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 0 15px;
+}
+
+window#waybar #workspaces {
+  padding: 0 5px;
+}
+
+window#waybar #workspaces button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: @muted;
+  min-height: 22px;
+}
+
+window#waybar #workspaces button.active {
+  color: @accent;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid @accent;
+}
+
+window#waybar #workspaces button:not(.empty):not(.active) {
+  color: @text;
+  background: transparent;
+  border-color: transparent;
+}
+
+window#waybar #workspaces button:hover,
+window#waybar #cpu:hover,
+window#waybar #memory:hover,
+window#waybar #disk:hover,
+window#waybar #network:hover,
+window#waybar #custom-volume:hover,
+window#waybar #custom-brightness:hover,
+window#waybar #battery:hover,
+window#waybar #custom-gpu:hover,
+window#waybar #custom-updates:hover,
+window#waybar #bluetooth:hover,
+window#waybar #custom-weather:hover {
+  background: @module_hover_bg;
+}
+
+window#waybar #custom-power,
+window#waybar #custom-omarchy {
+  color: @accent;
+}
+
+window#waybar #cpu.warning,
+window#waybar #memory.warning,
+window#waybar #disk.warning,
+window#waybar #battery.warning,
+window#waybar #cpu.critical,
+window#waybar #memory.critical,
+window#waybar #disk.critical,
+window#waybar #battery.critical {
+  color: @warning;
+}
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border #ff6b00;
+@define-color menu_bg rgba(8, 8, 8, 0.98);
+@define-color menu_input_border rgba(255, 107, 0, 0.5);
+@define-color menu_input_bg #202020;
+@define-color menu_text #eeeeee;
+@define-color menu_selected #ff6b00;
+CSS
+      ;;
+    "Nothing OS 4")
+      active_border="rgba(d92a22ff) rgba(333333ff) 45deg"
+      inactive_border="rgba(77756faa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(242, 241, 237, 0.98);
+@define-color text #252522;
+@define-color bar_border rgba(35, 34, 30, 0.12);
+@define-color tooltip_bg rgba(255, 254, 250, 0.99);
+@define-color tooltip_border rgba(35, 34, 30, 0.18);
+@define-color module_bg rgba(231, 229, 222, 0.98);
+@define-color module_border rgba(35, 34, 30, 0.1);
+@define-color workspace_bg rgba(220, 218, 210, 0.98);
+@define-color muted #77756f;
+@define-color hover_text #171715;
+@define-color hover_bg rgba(35, 34, 30, 0.1);
+@define-color module_hover_bg rgba(35, 34, 30, 0.08);
+@define-color accent #d92a22;
+@define-color accent_text #ffffff;
+@define-color accent_module_bg rgba(217, 42, 34, 0.12);
+@define-color accent_module_hover rgba(217, 42, 34, 0.2);
+@define-color accent_module_hover_text #ffffff;
+@define-color empty_workspace #99968e;
+@define-color workspace_text #45443f;
+@define-color workspace_active_bg rgba(217, 42, 34, 0.12);
+@define-color workspace_active_border rgba(217, 42, 34, 0.3);
+@define-color urgent_text #ffffff;
+@define-color danger #c32620;
+@define-color accent_soft rgba(217, 42, 34, 0.12);
+@define-color accent_hover rgba(217, 42, 34, 0.2);
+@define-color warning #9b5b0a;
+@define-color warning_border rgba(155, 91, 10, 0.36);
+@define-color danger_soft rgba(195, 38, 32, 0.12);
+@define-color danger_border rgba(195, 38, 32, 0.32);
+@define-color power_bg rgba(195, 38, 32, 0.1);
+@define-color power_border rgba(195, 38, 32, 0.24);
+@define-color recording_border rgba(195, 38, 32, 0.32);
+@define-color tray_attention_bg rgba(195, 38, 32, 0.12);
+@define-color success #3f4932;
+@define-color success_text #ffffff;
+@define-color danger_hover_text #ffffff;
+@define-color danger_hover rgba(195, 38, 32, 0.2);
+@define-color recording #c32620;
+@define-color hover_border rgba(35, 34, 30, 0.22);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+window#waybar label { font-family: "Inter", "Noto Sans", sans-serif; }
+window#waybar:not(.hidden) {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar:not(.hidden) > box {
+  background: transparent;
+}
+
+window#waybar #workspaces,
+window#waybar #window,
+window#waybar #custom-media,
+window#waybar #clock,
+window#waybar #cpu,
+window#waybar #memory,
+window#waybar #disk,
+window#waybar #network,
+window#waybar #custom-volume,
+window#waybar #custom-brightness,
+window#waybar #battery,
+window#waybar #custom-power,
+window#waybar #custom-omarchy,
+window#waybar #custom-weather,
+window#waybar #custom-gpu,
+window#waybar #custom-updates,
+window#waybar #bluetooth,
+window#waybar #custom-screenrecording-indicator,
+window#waybar #group-tray-expander {
+  background: @module_bg;
+  color: @text;
+  border: 1px solid @module_border;
+  border-radius: 6px;
+  margin: 3px 2px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+window#waybar #window {
+  background: transparent;
+  border-color: transparent;
+  padding: 0 6px;
+}
+
+window#waybar #clock {
+  background: #252522;
+  color: #f2f1ed;
+  font-weight: bold;
+  border-color: #252522;
+  border-radius: 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 0 15px;
+}
+
+window#waybar #workspaces {
+  padding: 0 5px;
+}
+
+window#waybar #workspaces button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: @muted;
+  min-height: 22px;
+}
+
+window#waybar #workspaces button.active {
+  color: #ffffff;
+  background: @accent;
+  border-color: @accent;
+  border-radius: 4px;
+}
+
+window#waybar #workspaces button:not(.empty):not(.active) {
+  color: @text;
+  background: transparent;
+  border-color: transparent;
+}
+
+window#waybar #workspaces button:hover,
+window#waybar #cpu:hover,
+window#waybar #memory:hover,
+window#waybar #disk:hover,
+window#waybar #network:hover,
+window#waybar #custom-volume:hover,
+window#waybar #custom-brightness:hover,
+window#waybar #battery:hover,
+window#waybar #custom-gpu:hover,
+window#waybar #custom-updates:hover,
+window#waybar #bluetooth:hover,
+window#waybar #custom-weather:hover {
+  background: @module_hover_bg;
+}
+
+window#waybar #custom-power,
+window#waybar #custom-omarchy {
+  color: @accent;
+}
+
+window#waybar #cpu.warning,
+window#waybar #memory.warning,
+window#waybar #disk.warning,
+window#waybar #battery.warning,
+window#waybar #cpu.critical,
+window#waybar #memory.critical,
+window#waybar #disk.critical,
+window#waybar #battery.critical {
+  color: @warning;
+}
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border rgba(35, 34, 30, 0.18);
+@define-color menu_bg rgba(246, 245, 241, 0.99);
+@define-color menu_input_border rgba(35, 34, 30, 0.2);
+@define-color menu_input_bg #e7e5de;
+@define-color menu_text #252522;
+@define-color menu_selected #d92a22;
+CSS
+      ;;
+    "Nothing OS 4 (DARK)")
+      active_border="rgba(d92a22ff) rgba(eeeeebff) 45deg"
+      inactive_border="rgba(777773aa)"
+      cat > "$waybar_dir/theme-colors.css" <<'CSS'
+@define-color bar_bg rgba(25, 26, 25, 0.98);
+@define-color text #eeede7;
+@define-color bar_border rgba(255, 255, 255, 0.1);
+@define-color tooltip_bg rgba(32, 33, 32, 0.99);
+@define-color tooltip_border rgba(255, 255, 255, 0.16);
+@define-color module_bg rgba(43, 44, 42, 0.98);
+@define-color module_border rgba(255, 255, 255, 0.09);
+@define-color workspace_bg rgba(36, 37, 36, 0.98);
+@define-color muted #92918b;
+@define-color hover_text #ffffff;
+@define-color hover_bg rgba(255, 255, 255, 0.12);
+@define-color module_hover_bg rgba(255, 255, 255, 0.09);
+@define-color accent #e23830;
+@define-color accent_text #ffffff;
+@define-color accent_module_bg rgba(226, 56, 48, 0.16);
+@define-color accent_module_hover rgba(226, 56, 48, 0.26);
+@define-color accent_module_hover_text #ffffff;
+@define-color empty_workspace #777771;
+@define-color workspace_text #d0cfc8;
+@define-color workspace_active_bg rgba(226, 56, 48, 0.16);
+@define-color workspace_active_border rgba(226, 56, 48, 0.36);
+@define-color urgent_text #ffffff;
+@define-color danger #f0524a;
+@define-color accent_soft rgba(226, 56, 48, 0.16);
+@define-color accent_hover rgba(226, 56, 48, 0.26);
+@define-color warning #e5ad5c;
+@define-color warning_border rgba(229, 173, 92, 0.38);
+@define-color danger_soft rgba(240, 82, 74, 0.16);
+@define-color danger_border rgba(240, 82, 74, 0.38);
+@define-color power_bg rgba(240, 82, 74, 0.14);
+@define-color power_border rgba(240, 82, 74, 0.24);
+@define-color recording_border rgba(240, 82, 74, 0.36);
+@define-color tray_attention_bg rgba(240, 82, 74, 0.18);
+@define-color success #b4c38a;
+@define-color success_text #1a1b18;
+@define-color danger_hover_text #ffffff;
+@define-color danger_hover rgba(240, 82, 74, 0.28);
+@define-color recording #f0524a;
+@define-color hover_border rgba(255, 255, 255, 0.2);
+CSS
+      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
+window#waybar label { font-family: "Inter", "Noto Sans", sans-serif; }
+window#waybar:not(.hidden) {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar:not(.hidden) > box {
+  background: transparent;
+}
+
+window#waybar #workspaces,
+window#waybar #window,
+window#waybar #custom-media,
+window#waybar #clock,
+window#waybar #cpu,
+window#waybar #memory,
+window#waybar #disk,
+window#waybar #network,
+window#waybar #custom-volume,
+window#waybar #custom-brightness,
+window#waybar #battery,
+window#waybar #custom-power,
+window#waybar #custom-omarchy,
+window#waybar #custom-weather,
+window#waybar #custom-gpu,
+window#waybar #custom-updates,
+window#waybar #bluetooth,
+window#waybar #custom-screenrecording-indicator,
+window#waybar #group-tray-expander {
+  background: @module_bg;
+  color: @text;
+  border: 1px solid @module_border;
+  border-radius: 6px;
+  margin: 3px 2px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+window#waybar #window {
+  background: transparent;
+  border-color: transparent;
+  padding: 0 6px;
+}
+
+window#waybar #clock {
+  background: #e23830;
+  color: #ffffff;
+  font-weight: bold;
+  border-color: #e23830;
+  border-radius: 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 0 15px;
+}
+
+window#waybar #workspaces {
+  padding: 0 5px;
+}
+
+window#waybar #workspaces button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: @muted;
+  min-height: 22px;
+}
+
+window#waybar #workspaces button.active {
+  color: #ffffff;
+  background: @accent;
+  border-color: @accent;
+  border-radius: 4px;
+}
+
+window#waybar #workspaces button:not(.empty):not(.active) {
+  color: @text;
+  background: transparent;
+  border-color: transparent;
+}
+
+window#waybar #workspaces button:hover,
+window#waybar #cpu:hover,
+window#waybar #memory:hover,
+window#waybar #disk:hover,
+window#waybar #network:hover,
+window#waybar #custom-volume:hover,
+window#waybar #custom-brightness:hover,
+window#waybar #battery:hover,
+window#waybar #custom-gpu:hover,
+window#waybar #custom-updates:hover,
+window#waybar #bluetooth:hover,
+window#waybar #custom-weather:hover {
+  background: @module_hover_bg;
+}
+
+window#waybar #custom-power,
+window#waybar #custom-omarchy {
+  color: @accent;
+}
+
+window#waybar #cpu.warning,
+window#waybar #memory.warning,
+window#waybar #disk.warning,
+window#waybar #battery.warning,
+window#waybar #cpu.critical,
+window#waybar #memory.critical,
+window#waybar #disk.critical,
+window#waybar #battery.critical {
+  color: @warning;
+}
+CSS
+      cat > "$wofi_dir/theme-colors.css" <<'CSS'
+@define-color menu_border rgba(255, 255, 255, 0.16);
+@define-color menu_bg rgba(32, 33, 32, 0.99);
+@define-color menu_input_border rgba(255, 255, 255, 0.18);
+@define-color menu_input_bg #2b2c2a;
+@define-color menu_text #eeede7;
+@define-color menu_selected #e23830;
+CSS
+      ;;
+    *)
+      notify-send "Themes" "Unknown theme: $theme" 2>/dev/null || true
+      return 1
+      ;;
+  esac
+
+  # Keep the other desktop surfaces in the same palette as the bar and menus.
+  local term_bg term_fg term_cursor term_selection
+  local term_black term_red term_green term_yellow term_blue term_magenta term_cyan term_white
+  local term_bright_black term_bright_red term_bright_green term_bright_yellow
+  local term_bright_blue term_bright_magenta term_bright_cyan term_bright_white
+  local gtk_mode gtk_theme gtk_scheme qt_style dunst_bg dunst_fg dunst_accent
+  case "$theme" in
+    "Nothing OS")
+      term_bg="#0c0d0f"; term_fg="#f2f2f2"; term_cursor="#e53935"; term_selection="#39302f"
+      term_black="#0c0d0f"; term_red="#e53935"; term_green="#a7d46f"; term_yellow="#f0b35b"
+      term_blue="#8aa8ff"; term_magenta="#d7a7ff"; term_cyan="#82d4d0"; term_white="#d5d5d5"
+      term_bright_black="#626262"; term_bright_red="#ff514b"; term_bright_green="#bce58b"; term_bright_yellow="#ffd27e"
+      term_bright_blue="#a9bdff"; term_bright_magenta="#e5c2ff"; term_bright_cyan="#a0e6e1"; term_bright_white="#ffffff"
+      dunst_bg="#0c0d0f"; dunst_fg="#f2f2f2"; dunst_accent="#e53935"
+      ;;
+    "Nothing OS 2")
+      term_bg="#080808"; term_fg="#eeeeee"; term_cursor="#ff6b00"; term_selection="#3a2618"
+      term_black="#080808"; term_red="#ff6b00"; term_green="#b8d98b"; term_yellow="#ff9a43"
+      term_blue="#9ab4ff"; term_magenta="#d6a7ff"; term_cyan="#8fd7d2"; term_white="#bdbdbd"
+      term_bright_black="#555555"; term_bright_red="#ff8a33"; term_bright_green="#c9e6a7"; term_bright_yellow="#ffb86f"
+      term_bright_blue="#b1c5ff"; term_bright_magenta="#e5c1ff"; term_bright_cyan="#a8e5df"; term_bright_white="#ffffff"
+      dunst_bg="#080808"; dunst_fg="#eeeeee"; dunst_accent="#ff6b00"
+      ;;
+    "Nothing OS 3")
+      term_bg="#0f0f0f"; term_fg="#f3f3f1"; term_cursor="#d71920"; term_selection="#3b2728"
+      term_black="#0f0f0f"; term_red="#d71920"; term_green="#b8c58e"; term_yellow="#f3be79"
+      term_blue="#9da9b8"; term_magenta="#c5a3a5"; term_cyan="#9eb6b3"; term_white="#c7c7c5"
+      term_bright_black="#777777"; term_bright_red="#ed4247"; term_bright_green="#d0d6ad"; term_bright_yellow="#ffd494"
+      term_bright_blue="#bdc7d5"; term_bright_magenta="#dfc0c2"; term_bright_cyan="#bbd1cd"; term_bright_white="#ffffff"
+      dunst_bg="#0f0f0f"; dunst_fg="#f3f3f1"; dunst_accent="#d71920"
+      ;;
+    "Nothing OS 4")
+      term_bg="#f2f1ed"; term_fg="#252522"; term_cursor="#d92a22"; term_selection="#d8d5cc"
+      term_black="#252522"; term_red="#c32620"; term_green="#596b43"; term_yellow="#9b5b0a"
+      term_blue="#526785"; term_magenta="#80566d"; term_cyan="#376d6a"; term_white="#d8d6cf"
+      term_bright_black="#77756f"; term_bright_red="#d92a22"; term_bright_green="#3f4932"; term_bright_yellow="#80500a"
+      term_bright_blue="#405a7d"; term_bright_magenta="#71445f"; term_bright_cyan="#2d605d"; term_bright_white="#ffffff"
+      dunst_bg="#f2f1ed"; dunst_fg="#252522"; dunst_accent="#d92a22"
+      ;;
+    "Nothing OS 4 (DARK)")
+      term_bg="#191a19"; term_fg="#eeede7"; term_cursor="#e23830"; term_selection="#44302f"
+      term_black="#191a19"; term_red="#e23830"; term_green="#b4c38a"; term_yellow="#e5ad5c"
+      term_blue="#a5b0bd"; term_magenta="#d0a7ad"; term_cyan="#9ec1bb"; term_white="#d0cfc8"
+      term_bright_black="#777771"; term_bright_red="#f0524a"; term_bright_green="#c7d59d"; term_bright_yellow="#f4c574"
+      term_bright_blue="#bac4d0"; term_bright_magenta="#dfbec2"; term_bright_cyan="#b4d4ce"; term_bright_white="#ffffff"
+      dunst_bg="#191a19"; dunst_fg="#eeede7"; dunst_accent="#e23830"
+      ;;
+    *)
+      term_bg="#1a1b26"; term_fg="#c0caf5"; term_cursor="#7aa2f7"; term_selection="#33415e"
+      term_black="#15161e"; term_red="#f7768e"; term_green="#9ece6a"; term_yellow="#e0af68"
+      term_blue="#7aa2f7"; term_magenta="#bb9af7"; term_cyan="#7dcfff"; term_white="#a9b1d6"
+      term_bright_black="#414868"; term_bright_red="#ff899d"; term_bright_green="#9fe044"; term_bright_yellow="#faba4a"
+      term_bright_blue="#8db0ff"; term_bright_magenta="#c7a9ff"; term_bright_cyan="#a4daff"; term_bright_white="#c0caf5"
+      dunst_bg="#1e1e2e"; dunst_fg="#cdd6f4"; dunst_accent="#7c3aed"
+      ;;
+  esac
+
+  if [[ "$theme" == "Nothing OS 4" ]]; then
+    gtk_mode="light"; gtk_theme="Adwaita"; gtk_scheme="prefer-light"; qt_style="Adwaita"
+  else
+    gtk_mode="dark"; gtk_theme="Adwaita-dark"; gtk_scheme="prefer-dark"; qt_style="Adwaita-Dark"
+  fi
+
+  : > "$config_home/arch-setup/foot-theme.ini"
+  local foot_section
+  for foot_section in colors-dark colors-light; do
+    cat >> "$config_home/arch-setup/foot-theme.ini" <<EOF
+[$foot_section]
+background=${term_bg#\#}
+foreground=${term_fg#\#}
+cursor=${term_fg#\#} ${term_cursor#\#}
+selection-background=${term_selection#\#}
+selection-foreground=${term_fg#\#}
+regular0=${term_black#\#}
+regular1=${term_red#\#}
+regular2=${term_green#\#}
+regular3=${term_yellow#\#}
+regular4=${term_blue#\#}
+regular5=${term_magenta#\#}
+regular6=${term_cyan#\#}
+regular7=${term_white#\#}
+bright0=${term_bright_black#\#}
+bright1=${term_bright_red#\#}
+bright2=${term_bright_green#\#}
+bright3=${term_bright_yellow#\#}
+bright4=${term_bright_blue#\#}
+bright5=${term_bright_magenta#\#}
+bright6=${term_bright_cyan#\#}
+bright7=${term_bright_white#\#}
+EOF
+  done
+  cat > "$config_home/arch-setup/kitty-theme.conf" <<EOF
+background $term_bg
+foreground $term_fg
+cursor $term_cursor
+selection_background $term_selection
+selection_foreground $term_fg
+color0 $term_black
+color1 $term_red
+color2 $term_green
+color3 $term_yellow
+color4 $term_blue
+color5 $term_magenta
+color6 $term_cyan
+color7 $term_white
+color8 $term_bright_black
+color9 $term_bright_red
+color10 $term_bright_green
+color11 $term_bright_yellow
+color12 $term_bright_blue
+color13 $term_bright_magenta
+color14 $term_bright_cyan
+color15 $term_bright_white
+EOF
+
+  # Generate a private runtime copy so theme changes never edit the linked
+  # repository config. Keep all existing notification layout and behavior.
+  local dunst_source
+  dunst_source=$(readlink -f "$config_home/dunst/dunstrc" 2>/dev/null || true)
+  if [[ -n "$dunst_source" && -r "$dunst_source" ]]; then
+    awk -v bg="$dunst_bg" -v fg="$dunst_fg" -v accent="$dunst_accent" '
+      /^[[:space:]]*\[/ { critical = ($0 == "[urgency_critical]") }
+      /^[[:space:]]*frame_color =/ { sub(/=.*/, "= \"" accent "\""); print; next }
+      /^[[:space:]]*background =/ { sub(/=.*/, "= \"" bg "\""); print; next }
+      /^[[:space:]]*foreground =/ {
+        color = critical ? accent : fg
+        sub(/=.*/, "= \"" color "\"")
+        print
+        next
+      }
+      { print }
+    ' "$dunst_source" > "$config_home/arch-setup/dunstrc"
+  fi
+
+  cat > "$config_home/arch-setup/swaylock.conf" <<EOF
+font=JetBrainsMono Nerd Font
+font-size=14
+indicator-radius=100
+indicator-thickness=10
+inside-color=${term_bg#\#}
+inside-clear-color=${term_bg#\#}
+inside-ver-color=${term_bg#\#}
+inside-wrong-color=${term_bg#\#}
+key-hl-color=${dunst_accent#\#}
+ring-color=${term_bright_black#\#}
+ring-clear-color=${dunst_accent#\#}
+ring-ver-color=${term_green#\#}
+ring-wrong-color=${term_red#\#}
+separator-color=00000000
+text-color=${term_fg#\#}
+text-clear-color=${term_fg#\#}
+text-ver-color=${term_fg#\#}
+text-wrong-color=${term_fg#\#}
+line-color=${term_bg#\#}
+line-clear-color=${term_bg#\#}
+line-ver-color=${term_bg#\#}
+line-wrong-color=${term_bg#\#}
+EOF
+
+  # GTK/libadwaita apps use the desktop preference; GTK 3 and Qt apps started
+  # after this switch inherit matching toolkit theme variables from Hyprland.
+  if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme "'$gtk_scheme'" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme" >/dev/null 2>&1 || true
+  fi
+  if command -v hyprctl >/dev/null 2>&1; then
+    hyprctl setenv GTK_THEME "Adwaita:$gtk_mode" >/dev/null 2>&1 || true
+    hyprctl setenv QT_STYLE_OVERRIDE "$qt_style" >/dev/null 2>&1 || true
+  fi
+  if command -v dunstctl >/dev/null 2>&1; then
+    dunstctl reload "$config_home/arch-setup/dunstrc" >/dev/null 2>&1 || true
+  fi
+
+  # Config CSS files are symlinked into this repo; Waybar may resolve imports
+  # beside either the user path or the real target, so mirror its palette.
+  local source_css_dir
+  source_css_dir=$(readlink -f "$waybar_dir/style.css" 2>/dev/null || true)
+  if [[ -n "$source_css_dir" ]]; then
+    source_css_dir=$(dirname -- "$source_css_dir")
+    if [[ "$source_css_dir" != "$waybar_dir" ]]; then
+      cp "$waybar_dir/theme-colors.css" "$waybar_dir/theme-overrides.css" "$source_css_dir/"
+    fi
+  fi
+  source_css_dir=$(readlink -f "$wofi_dir/style.css" 2>/dev/null || true)
+  # Wofi uses one flattened, generated stylesheet to avoid import-path and
+  # provider-order differences across its layered system/user CSS.
+  if [[ -n "$source_css_dir" ]]; then
+    {
+      cat "$wofi_dir/theme-colors.css"
+      sed '/^@import url("theme-colors.css");$/d' "$source_css_dir"
+    } > "$wofi_dir/theme-style.css"
+  else
+    {
+      cat "$wofi_dir/theme-colors.css"
+      sed '/^@import url("theme-colors.css");$/d' "$wofi_dir/style.css"
+    } > "$wofi_dir/theme-style.css"
+  fi
+  if [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" ]] && [[ -f "$wofi_dir/theme-overrides.css" ]]; then
+    cat "$wofi_dir/theme-overrides.css" >> "$wofi_dir/theme-style.css"
+  fi
+
+  if command -v hyprctl >/dev/null 2>&1; then
+    if [[ -n "$previous" && "$previous" != "$theme" ]]; then
+      if ! hyprctl reload >/dev/null 2>&1; then
+        hyprctl keyword general:col.active_border "$active_border" >/dev/null 2>&1 || true
+        hyprctl keyword general:col.inactive_border "$inactive_border" >/dev/null 2>&1 || true
+      fi
+    fi
+    if [[ "$previous" != "$theme" ]] && [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" || "$previous" == "Nothing OS 4" || "$previous" == "Nothing OS 4 (DARK)" ]]; then
+      "$HOME/.local/bin/random-wallpaper" &
+    fi
+    if [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" ]]; then
+      hyprctl keyword general:gaps_in 9 || true
+      hyprctl keyword general:gaps_out 16 || true
+      hyprctl keyword decoration:rounding 6 || true
+    elif [[ "$theme" == "Nothing OS 3" ]]; then
+      hyprctl keyword general:gaps_in 8 >/dev/null 2>&1 || true
+      hyprctl keyword general:gaps_out 14 >/dev/null 2>&1 || true
+      hyprctl keyword decoration:rounding 16 >/dev/null 2>&1 || true
+    else
+      hyprctl keyword general:gaps_in 5 >/dev/null 2>&1 || true
+      hyprctl keyword general:gaps_out 8 >/dev/null 2>&1 || true
+      hyprctl keyword decoration:rounding 10 >/dev/null 2>&1 || true
+    fi
+  fi
+  # Waybar has reload_style_on_change enabled and watches imported CSS files.
+  # Avoid SIGUSR2 here: it resets/reloads the entire bar, not just its styling.
+}
+
+if [[ "${1:-}" == "--apply-current" ]]; then
+  current_theme=$(cat "$state_file" 2>/dev/null || printf 'Default')
+  case "$current_theme" in
+    Default|"Nothing OS"|"Nothing OS 2"|"Nothing OS 3"|"Nothing OS 4"|"Nothing OS 4 (DARK)") apply_theme "$current_theme" ;;
+    *) apply_theme Default ;;
+  esac
+  exit 0
+fi
+
+current_theme=$(cat "$state_file" 2>/dev/null || printf 'Default')
+default_label="Default"
+nothing_label="Nothing OS"
+second_nothing_label="Nothing OS 2"
+third_nothing_label="Nothing OS 3"
+fourth_nothing_label="Nothing OS 4"
+dark_fourth_nothing_label="Nothing OS 4 (DARK)"
+case "$current_theme" in
+  "Nothing OS") nothing_label+=" (current)" ;;
+  "Nothing OS 2") second_nothing_label+=" (current)" ;;
+  "Nothing OS 3") third_nothing_label+=" (current)" ;;
+  "Nothing OS 4") fourth_nothing_label+=" (current)" ;;
+  "Nothing OS 4 (DARK)") dark_fourth_nothing_label+=" (current)" ;;
+  *) default_label+=" (current)" ;;
+esac
+
+selected=$(printf '%s\n' "$default_label" "$nothing_label" "$second_nothing_label" "$third_nothing_label" "$fourth_nothing_label" "$dark_fourth_nothing_label" |
+  wofi --dmenu --prompt "Themes" --width 300 --height 270 --cache-file /dev/null) || exit 0
+[[ -n "$selected" ]] || exit 0
+
+case "$selected" in
+  "Default"|"Default (current)") selected_theme="Default" ;;
+  "Nothing OS"|"Nothing OS (current)") selected_theme="Nothing OS" ;;
+  "Nothing OS 2"|"Nothing OS 2 (current)") selected_theme="Nothing OS 2" ;;
+  "Nothing OS 3"|"Nothing OS 3 (current)") selected_theme="Nothing OS 3" ;;
+  "Nothing OS 4"|"Nothing OS 4 (current)") selected_theme="Nothing OS 4" ;;
+  "Nothing OS 4 (DARK)"|"Nothing OS 4 (DARK) (current)") selected_theme="Nothing OS 4 (DARK)" ;;
+  *) exit 0 ;;
+esac
+apply_theme "$selected_theme"
+notify-send "Theme" "$selected_theme applied." 2>/dev/null || true

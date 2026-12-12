@@ -1,3 +1,6 @@
+@import url("theme-colors.css");
+@import url("theme-overrides.css");
+
 * {
   border: none;
   border-radius: 0;
@@ -9,9 +12,9 @@
 }
 
 window#waybar {
-  background: rgba(17, 19, 30, 0.94);
-  color: #c8cde2;
-  border: 1px solid rgba(122, 162, 247, 0.16);
+  background: @bar_bg;
+  color: @text;
+  border: 1px solid @bar_border;
   border-radius: 14px;
 }
 
@@ -20,15 +23,15 @@ window#waybar.hidden {
 }
 
 tooltip {
-  background: rgba(24, 27, 41, 0.98);
-  color: #c8cde2;
-  border: 1px solid rgba(122, 162, 247, 0.2);
+  background: @tooltip_bg;
+  color: @text;
+  border: 1px solid @tooltip_border;
   border-radius: 10px;
   padding: 7px 10px;
 }
 
 tooltip label {
-  color: #c8cde2;
+  color: @text;
 }
 
 #workspaces,
@@ -50,8 +53,8 @@ tooltip label {
 #bluetooth,
 #custom-screenrecording-indicator,
 #group-tray-expander {
-  background: rgba(39, 43, 61, 0.62);
-  border: 1px solid rgba(122, 162, 247, 0.1);
+  background: @module_bg;
+  border: 1px solid @module_border;
   border-radius: 10px;
   margin: 5px 3px;
   padding: 0 10px;
@@ -59,11 +62,11 @@ tooltip label {
 
 #workspaces {
   padding: 0 3px;
-  background: rgba(31, 35, 51, 0.72);
+  background: @workspace_bg;
 }
 
 #workspaces button {
-  color: #747d9b;
+  color: @muted;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -76,35 +79,35 @@ tooltip label {
 }
 
 #workspaces button:hover {
-  color: #d6daf0;
-  background: rgba(122, 162, 247, 0.14);
+  color: @hover_text;
+  background: @hover_bg;
 }
 
 #workspaces button.active {
-  color: #11131e;
-  background: #7aa2f7;
-  border-color: #7aa2f7;
+  color: @accent_text;
+  background: @accent;
+  border-color: @accent;
   min-width: 24px;
 }
 
 #workspaces button.empty {
-  color: #545d78;
+  color: @empty_workspace;
 }
 
 #workspaces button:not(.empty):not(.active) {
-  color: #a9c1f5;
-  background: rgba(122, 162, 247, 0.16);
-  border-color: rgba(122, 162, 247, 0.28);
+  color: @workspace_text;
+  background: @workspace_active_bg;
+  border-color: @workspace_active_border;
 }
 
 #workspaces button.urgent {
-  color: #17121a;
-  background: #f7768e;
-  border-color: #f7768e;
+  color: @urgent_text;
+  background: @danger;
+  border-color: @danger;
 }
 
 #window {
-  color: #c8cde2;
+  color: @text;
   background: transparent;
   border-color: transparent;
   padding: 0 8px;
@@ -112,11 +115,11 @@ tooltip label {
 }
 
 #custom-media {
-  color: #c8cde2;
+  color: @text;
 }
 
 #custom-media:hover {
-  background: rgba(122, 162, 247, 0.16);
+  background: @module_hover_bg;
 }
 
 #custom-media.hidden,
@@ -130,15 +133,15 @@ tooltip label {
 }
 
 #clock {
-  color: #7aa2f7;
-  background: rgba(122, 162, 247, 0.12);
+  color: @accent;
+  background: @accent_soft;
   padding: 0 14px;
   font-size: 13px;
   font-weight: 700;
 }
 
 #clock:hover {
-  background: rgba(122, 162, 247, 0.2);
+  background: @accent_hover;
 }
 
 #cpu,
@@ -151,10 +154,10 @@ tooltip label {
 #custom-updates,
 #bluetooth,
 #custom-weather {
-  color: #c8cde2;
+  color: @text;
 }
 
-#battery { color: #c8cde2; }
+#battery { color: @text; }
 
 #cpu:hover,
 #memory:hover,
@@ -168,71 +171,71 @@ tooltip label {
 #bluetooth:hover,
 #custom-weather:hover,
 #group-tray-expander:hover {
-  background: rgba(122, 162, 247, 0.16);
-  border-color: rgba(122, 162, 247, 0.2);
+  background: @module_hover_bg;
+  border-color: @hover_border;
 }
 
 #cpu.warning,
 #memory.warning,
 #disk.warning,
 #battery.warning {
-  color: #e0af68;
-  border-color: rgba(224, 175, 104, 0.35);
+  color: @warning;
+  border-color: @warning_border;
 }
 
 #cpu.critical,
 #memory.critical,
 #disk.critical,
 #battery.critical {
-  color: #f7768e;
-  background: rgba(247, 118, 142, 0.14);
-  border-color: rgba(247, 118, 142, 0.4);
+  color: @danger;
+  background: @danger_soft;
+  border-color: @danger_border;
 }
 
 #battery.charging {
-  color: #171b1d;
-  background: #9ece6a;
-  border-color: #9ece6a;
+  color: @success_text;
+  background: @success;
+  border-color: @success;
 }
 
 #custom-volume.muted,
 #bluetooth.off {
-  color: #747d9b;
+  color: @muted;
 }
 
 #custom-power {
-  color: #f7768e;
-  background: rgba(247, 118, 142, 0.12);
-  border-color: rgba(247, 118, 142, 0.18);
+  color: @danger;
+  background: @power_bg;
+  border-color: @power_border;
   font-size: 15px;
   padding: 0 11px;
 }
 
 #custom-power:hover {
-  color: #ffd5dc;
-  background: rgba(247, 118, 142, 0.24);
+  color: @danger_hover_text;
+  background: @danger_hover;
 }
 
 #custom-omarchy {
-  color: #7aa2f7;
-  background: rgba(122, 162, 247, 0.16);
+  color: @accent;
+  background: @accent_module_bg;
   font-size: 16px;
   padding: 0 11px;
 }
 
 #custom-omarchy:hover {
-  color: #e0e4fa;
-  background: rgba(122, 162, 247, 0.26);
+  color: @accent_module_hover_text;
+  background: @accent_module_hover;
 }
 
 #custom-screenrecording-indicator {
-  color: #747d9b;
+  color: @muted;
 }
 
 #custom-screenrecording-indicator.active {
-  color: #ff8fa3;
-  background: rgba(247, 118, 142, 0.14);
-  border-color: rgba(247, 118, 142, 0.32);
+  color: @recording;
+  background: @danger_soft;
+  border-color: @recording_border;
 }
 
 #group-tray-expander {
@@ -240,7 +243,7 @@ tooltip label {
 }
 
 #custom-expand-icon {
-  color: #747d9b;
+  color: @muted;
   font-size: 11px;
   padding: 0 3px;
 }
@@ -255,6 +258,6 @@ tooltip label {
 
 #tray > .needs-attention {
   -gtk-icon-effect: highlight;
-  background: rgba(247, 118, 142, 0.16);
+  background: @tray_attention_bg;
   border-radius: 7px;
 }

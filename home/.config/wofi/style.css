@@ -5,17 +5,17 @@
 
 window {
     margin: 0px;
-    border: 2px solid #7c3aed;
+    border: 2px solid @menu_border;
     border-radius: 10px;
-    background-color: rgba(23, 23, 23, 0.95);
+    background-color: @menu_bg;
 }
 
 #input {
     margin: 8px;
-    border: 1px solid #3f3f46;
+    border: 1px solid @menu_input_border;
     border-radius: 6px;
-    background-color: #27272a;
-    color: #f4f4f5;
+    background-color: @menu_input_bg;
+    color: @menu_text;
 }
 
 #inner-box {
@@ -39,7 +39,7 @@ window {
 #text {
     margin: 4px;
     border: none;
-    color: #d4d4d8;
+    color: @menu_text;
 }
 
 #entry {
@@ -49,7 +49,7 @@ window {
 }
 
 #entry:selected {
-    background-color: #7c3aed;
+    background-color: @menu_selected;
 }
 
 #text:selected {
