@@ -34,6 +34,8 @@ pacman xorg-xwayland
 pacman wl-clipboard
 pacman grim
 pacman slurp
+pacman tesseract
+pacman tesseract-data-eng
 pacman wf-recorder
 pacman qt5-wayland
 pacman qt6-wayland

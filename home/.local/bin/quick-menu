@@ -41,6 +41,33 @@ bluetooth_device_menu() {
   done
 }
 
+screenshot_ocr() {
+  local geometry text
+
+  if ! command -v tesseract >/dev/null 2>&1; then
+    notify-send "Scan Text" "Tesseract is not installed."
+    return 1
+  fi
+
+  geometry=$(slurp) || return 0
+  [[ -n "$geometry" ]] || return 0
+
+  if ! text=$(set -o pipefail; grim -g "$geometry" - | tesseract stdin stdout 2>/dev/null); then
+    notify-send "Scan Text" "Could not scan the selected area."
+    return 1
+  fi
+  if [[ -z ${text//[[:space:]]/} ]]; then
+    notify-send "Scan Text" "No text found in the selected area."
+    return 0
+  fi
+
+  if ! printf '%s' "$text" | wl-copy --type text/plain; then
+    notify-send "Scan Text" "Could not copy the scanned text."
+    return 1
+  fi
+  notify-send "Scan Text" "Text copied to clipboard."
+}
+
 # -- Detect current states for dynamic menu labels --
 
 wifi_label="Toggle WiFi"
@@ -78,7 +105,7 @@ else
   lid_label="  Lid-Close: Suspend  "
 fi
 
-entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n${mic_label}"
+entries="⚙  Quick Settings\n📱 Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n🔎  Scan Text (OCR)\n${mic_label}"
 if [[ -r /sys/class/dmi/id/product_version ]] &&
    [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
   entries+="\n󰛨  LED Control"
@@ -91,7 +118,7 @@ if [ -e /sys/class/power_supply/BAT0 ] || [ -e /sys/class/power_supply/BAT1 ]; t
 fi
 entries+="\n󰌾  Lock\n  Power Menu"
 
-selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 300 --height 480 --cache-file /dev/null)
+selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 300 --height 510 --cache-file /dev/null)
 
 case "$selected" in
   "⚙  Quick Settings")
@@ -132,6 +159,9 @@ case "$selected" in
     ;;
   *"Area Screenshot"*)
     grim -g "$(slurp)"
+    ;;
+  *"Scan Text (OCR)"*)
+    screenshot_ocr
     ;;
   *"Mic"*)
     wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
