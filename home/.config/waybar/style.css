@@ -11,7 +11,7 @@
 window#waybar {
   background: rgba(17, 19, 30, 0.94);
   color: #c8cde2;
-  border: 1px solid rgba(169, 177, 214, 0.12);
+  border: 1px solid rgba(122, 162, 247, 0.16);
   border-radius: 14px;
 }
 
@@ -22,7 +22,7 @@ window#waybar.hidden {
 tooltip {
   background: rgba(24, 27, 41, 0.98);
   color: #c8cde2;
-  border: 1px solid rgba(169, 177, 214, 0.18);
+  border: 1px solid rgba(122, 162, 247, 0.2);
   border-radius: 10px;
   padding: 7px 10px;
 }
@@ -51,7 +51,7 @@ tooltip label {
 #custom-screenrecording-indicator,
 #group-tray-expander {
   background: rgba(39, 43, 61, 0.62);
-  border: 1px solid rgba(169, 177, 214, 0.08);
+  border: 1px solid rgba(122, 162, 247, 0.1);
   border-radius: 10px;
   margin: 5px 3px;
   padding: 0 10px;
@@ -77,18 +77,24 @@ tooltip label {
 
 #workspaces button:hover {
   color: #d6daf0;
-  background: rgba(169, 177, 214, 0.1);
+  background: rgba(122, 162, 247, 0.14);
 }
 
 #workspaces button.active {
   color: #11131e;
-  background: #a9b1d6;
-  border-color: #a9b1d6;
+  background: #7aa2f7;
+  border-color: #7aa2f7;
   min-width: 24px;
 }
 
 #workspaces button.empty {
   color: #545d78;
+}
+
+#workspaces button:not(.empty):not(.active) {
+  color: #a9c1f5;
+  background: rgba(122, 162, 247, 0.16);
+  border-color: rgba(122, 162, 247, 0.28);
 }
 
 #workspaces button.urgent {
@@ -98,7 +104,7 @@ tooltip label {
 }
 
 #window {
-  color: #a9b1d6;
+  color: #c8cde2;
   background: transparent;
   border-color: transparent;
   padding: 0 8px;
@@ -110,7 +116,7 @@ tooltip label {
 }
 
 #custom-media:hover {
-  background: rgba(169, 177, 214, 0.12);
+  background: rgba(122, 162, 247, 0.16);
 }
 
 #custom-media.hidden,
@@ -124,15 +130,15 @@ tooltip label {
 }
 
 #clock {
-  color: #a9b1d6;
-  background: rgba(169, 177, 214, 0.09);
+  color: #7aa2f7;
+  background: rgba(122, 162, 247, 0.12);
   padding: 0 14px;
   font-size: 13px;
   font-weight: 700;
 }
 
 #clock:hover {
-  background: rgba(169, 177, 214, 0.14);
+  background: rgba(122, 162, 247, 0.2);
 }
 
 #cpu,
@@ -162,8 +168,8 @@ tooltip label {
 #bluetooth:hover,
 #custom-weather:hover,
 #group-tray-expander:hover {
-  background: rgba(169, 177, 214, 0.12);
-  border-color: rgba(169, 177, 214, 0.16);
+  background: rgba(122, 162, 247, 0.16);
+  border-color: rgba(122, 162, 247, 0.2);
 }
 
 #cpu.warning,
@@ -208,15 +214,15 @@ tooltip label {
 }
 
 #custom-omarchy {
-  color: #a9b1d6;
-  background: rgba(169, 177, 214, 0.13);
+  color: #7aa2f7;
+  background: rgba(122, 162, 247, 0.16);
   font-size: 16px;
   padding: 0 11px;
 }
 
 #custom-omarchy:hover {
   color: #e0e4fa;
-  background: rgba(169, 177, 214, 0.22);
+  background: rgba(122, 162, 247, 0.26);
 }
 
 #custom-screenrecording-indicator {
