@@ -27,6 +27,8 @@
 .config/systemd/user/power-history.timer
 .local/bin/brightness-swayosd
 .local/bin/brightness-zero
+.local/bin/bt-connect
+.local/bin/bt-disconnect
 .local/bin/quick-menu
 .local/bin/quick-settings
 .local/bin/wofi-phone-menu

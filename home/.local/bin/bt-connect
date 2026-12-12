@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# Ensure bluetooth power is on
+bluetoothctl power on >/dev/null 2>&1
+
+devices=()
+i=1
+while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    mac=$(echo "$line" | awk '{print $2}')
+    name=$(echo "$line" | cut -d' ' -f3-)
+    devices+=("$mac|$name")
+    echo "$i) $name ($mac)"
+    ((i++))
+done < <(bluetoothctl devices Paired)
+
+if [ ${#devices[@]} -eq 0 ]; then
+    echo "No paired devices found."
+    exit 1
+fi
+
+echo
+read -p "Select device [1-${#devices[@]}]: " choice
+
+if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#devices[@]}" ]; then
+    idx=$((choice - 1))
+    mac="${devices[$idx]%%|*}"
+    name="${devices[$idx]#*|}"
+    echo "Connecting to $name ($mac)..."
+    bluetoothctl connect "$mac"
+else
+    echo "Invalid selection."
+    exit 1
+fi
