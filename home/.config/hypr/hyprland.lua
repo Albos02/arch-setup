@@ -28,7 +28,8 @@ end
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
--- Primary: Samsung 4K on DP-1 at 0x0; iiyama 1080p to its right.
+-- Initial layout for the usual DP-1/HDMI-A-1 setup; startup adjusts it if
+-- another connected output is the 4K display.
 hl.monitor({
     output   = "DP-1",
     mode     = "preferred",
@@ -60,6 +61,8 @@ local menu        = "wofi --show drun"
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function ()
+  -- Choose the connected 4K display after Hyprland has discovered its outputs.
+  hl.exec_cmd("/home/albos02/.local/bin/primary-4k-monitor")
   hl.exec_cmd("waybar")
   hl.exec_cmd("hyprpaper")
   -- hyprpaper retries IPC until it is ready, so startup order is safe.

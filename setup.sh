@@ -145,6 +145,8 @@ install_configs() {
   done < "$root/managed-files.txt"
   # Waybar reads config; both paths lead to the SAME tracked jsonc file.
   link_file "$root/home/.config/waybar/config.jsonc" "$target_home/.config/waybar/config"
+  # Screen detection must run at Hyprland startup, not during setup (which may run from a TTY).
+  link_file "$root/home/.local/bin/primary-4k-monitor" "$target_home/.local/bin/primary-4k-monitor"
   # X11 apps use Hyprland's Xwayland; xauth needs ~/.Xauthority to exist first.
   "$root/scripts/configure-x11.sh"
   set_dark_mode

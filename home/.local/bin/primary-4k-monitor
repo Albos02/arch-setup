@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Put workspace 1 and initial focus on a connected 4K display when using multiple screens.
+set -euo pipefail
+
+command -v jq >/dev/null || exit 0
+monitors=$(hyprctl monitors -j) || exit 0
+primary=$(jq -r '
+  if length < 2 then empty else
+    [.[] | select((.width >= 3840 and .height >= 2160) or
+                  (.height >= 3840 and .width >= 2160))] | first | .name // empty
+  end
+' <<< "$monitors") || exit 0
+[[ -n $primary ]] || exit 0
+
+# Hyprland's Lua config uses eval, not the old hyprctl keyword syntax.
+# Keep the existing layout if the 4K display is already at the origin.
+position=$(jq -r --arg name "$primary" '.[] | select(.name == $name) | "\(.x)x\(.y)"' <<< "$monitors")
+if [[ $position != 0x0 ]]; then
+  output=$(jq -rn --arg value "$primary" '$value | @json')
+  hyprctl eval "hl.monitor({ output = $output, mode = 'preferred', position = '0x0', scale = 1.25 })" >/dev/null
+  offset=$(jq -r --arg name "$primary" '.[] | select(.name == $name) | (.width / 1.25 | ceil)' <<< "$monitors")
+  while IFS=$'\t' read -r name width scale; do
+    output=$(jq -rn --arg value "$name" '$value | @json')
+    hyprctl eval "hl.monitor({ output = $output, mode = 'preferred', position = '${offset}x0', scale = $scale })" >/dev/null
+    ((offset += width))
+  done < <(jq -r --arg name "$primary" '
+    .[] | select(.name != $name) |
+    [.name, (.width / .scale | ceil), .scale] | @tsv
+  ' <<< "$monitors")
+fi
+
+# A workspace rule makes 1 default there; move the already-created first workspace
+# too, since the rule is installed after Hyprland's initial workspace is created.
+output=$(jq -rn --arg value "$primary" '$value | @json')
+hyprctl eval "hl.workspace_rule({ workspace = '1', monitor = $output, default = true })" >/dev/null
+hyprctl eval "hl.dispatch(hl.dsp.workspace.move({ workspace = 1, monitor = $output })); hl.dispatch(hl.dsp.focus({ monitor = $output })); hl.dispatch(hl.dsp.focus({ workspace = 1 }))" >/dev/null
