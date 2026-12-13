@@ -7,6 +7,22 @@ state_file="$state_dir/theme"
 waybar_dir="$config_home/waybar"
 wofi_dir="$config_home/wofi"
 
+read_current_theme() {
+  local saved_theme
+  saved_theme=$(cat "$state_file" 2>/dev/null || printf 'Default')
+  case "$saved_theme" in
+    "Nothing OS") saved_theme="Default" ;;
+    "Nothing OS 2") saved_theme="Nothing extra 1" ;;
+    "Nothing OS 3") saved_theme="Nothing extra 2" ;;
+    "Nothing OS 4") saved_theme="Nothing OS - Light" ;;
+    "Nothing OS 4 (DARK)") saved_theme="Nothing OS - Dark" ;;
+  esac
+  if [[ -f "$state_file" && "$(<"$state_file")" != "$saved_theme" ]]; then
+    printf '%s\n' "$saved_theme" > "$state_file"
+  fi
+  printf '%s\n' "$saved_theme"
+}
+
 apply_theme() {
   local theme="$1"
   local active_border inactive_border
@@ -17,82 +33,7 @@ apply_theme() {
   printf '%s\n' "$theme" > "$state_file"
 
   case "$theme" in
-    "Nothing OS")
-      active_border="rgba(eeeeeeff) rgba(e53935ff) 45deg"
-      inactive_border="rgba(777777aa)"
-      cat > "$waybar_dir/theme-colors.css" <<'CSS'
-@define-color bar_bg rgba(12, 13, 15, 0.96);
-@define-color text #f2f2f2;
-@define-color bar_border rgba(255, 255, 255, 0.14);
-@define-color tooltip_bg rgba(18, 19, 21, 0.98);
-@define-color tooltip_border rgba(255, 255, 255, 0.2);
-@define-color module_bg rgba(38, 39, 41, 0.72);
-@define-color module_border rgba(255, 255, 255, 0.1);
-@define-color workspace_bg rgba(27, 28, 30, 0.82);
-@define-color muted #929292;
-@define-color hover_text #ffffff;
-@define-color hover_bg rgba(255, 255, 255, 0.12);
-@define-color module_hover_bg rgba(255, 255, 255, 0.14);
-@define-color accent #e53935;
-@define-color accent_text #111111;
-@define-color accent_module_bg rgba(229, 57, 53, 0.16);
-@define-color accent_module_hover rgba(229, 57, 53, 0.28);
-@define-color accent_module_hover_text #ffffff;
-@define-color empty_workspace #626262;
-@define-color workspace_text #eeeeee;
-@define-color workspace_active_bg rgba(229, 57, 53, 0.2);
-@define-color workspace_active_border rgba(229, 57, 53, 0.42);
-@define-color urgent_text #111111;
-@define-color danger #ff514b;
-@define-color accent_soft rgba(229, 57, 53, 0.16);
-@define-color accent_hover rgba(229, 57, 53, 0.28);
-@define-color warning #f0b35b;
-@define-color warning_border rgba(240, 179, 91, 0.4);
-@define-color danger_soft rgba(255, 81, 75, 0.16);
-@define-color danger_border rgba(255, 81, 75, 0.4);
-@define-color power_bg rgba(255, 81, 75, 0.14);
-@define-color power_border rgba(255, 81, 75, 0.22);
-@define-color recording_border rgba(255, 81, 75, 0.36);
-@define-color tray_attention_bg rgba(255, 81, 75, 0.18);
-@define-color success #a7d46f;
-@define-color success_text #171b1d;
-@define-color danger_hover_text #ffd9d7;
-@define-color danger_hover rgba(255, 81, 75, 0.28);
-@define-color recording #ff716b;
-@define-color hover_border rgba(255, 255, 255, 0.2);
-CSS
-      cat > "$waybar_dir/theme-overrides.css" <<'CSS'
-/* Nothing OS: monochrome surfaces and the signature red accent. */
-window#waybar:not(.hidden) {
-  background: transparent;
-  border: none;
-}
-
-window#waybar:not(.hidden) > box {
-  background: transparent;
-}
-
-window#waybar #clock {
-  background: rgba(229, 57, 53, 0.12);
-  color: #f2f2f2;
-}
-
-window#waybar #workspaces button.active {
-  color: #111111;
-  background: #e53935;
-  border-color: #e53935;
-}
-CSS
-      cat > "$wofi_dir/theme-colors.css" <<'CSS'
-@define-color menu_border #e53935;
-@define-color menu_bg rgba(12, 13, 15, 0.97);
-@define-color menu_input_border rgba(255, 255, 255, 0.2);
-@define-color menu_input_bg #252628;
-@define-color menu_text #f2f2f2;
-@define-color menu_selected #e53935;
-CSS
-      ;;
-    "Nothing OS 3")
+    "Nothing extra 2")
       active_border="rgba(eeeeeeff) rgba(d71920ff) 45deg"
       inactive_border="rgba(555555aa)"
       cat > "$waybar_dir/theme-colors.css" <<'CSS'
@@ -137,7 +78,7 @@ CSS
 @define-color hover_border rgba(255, 255, 255, 0.2);
 CSS
       cat > "$waybar_dir/theme-overrides.css" <<'CSS'
-/* Nothing OS 3: modular grayscale tiles, restrained red signals, readable type. */
+/* Nothing extra 2: modular grayscale tiles, restrained red signals, readable type. */
 window#waybar:not(.hidden) {
   background: transparent;
   border: none;
@@ -258,7 +199,7 @@ CSS
 @define-color menu_selected #7c3aed;
 CSS
       ;;
-    "Nothing OS 2")
+    "Nothing extra 1")
       active_border="rgba(ff6b00ff) rgba(ff6b00ff) 45deg"
       inactive_border="rgba(666666aa)"
       cat > "$waybar_dir/theme-colors.css" <<'CSS'
@@ -421,7 +362,7 @@ CSS
 @define-color menu_selected #ff6b00;
 CSS
       ;;
-    "Nothing OS 4")
+    "Nothing OS - Light")
       active_border="rgba(d92a22ff) rgba(333333ff) 45deg"
       inactive_border="rgba(77756faa)"
       cat > "$waybar_dir/theme-colors.css" <<'CSS'
@@ -587,7 +528,7 @@ CSS
 @define-color menu_selected #d92a22;
 CSS
       ;;
-    "Nothing OS 4 (DARK)")
+    "Nothing OS - Dark")
       active_border="rgba(d92a22ff) rgba(eeeeebff) 45deg"
       inactive_border="rgba(777773aa)"
       cat > "$waybar_dir/theme-colors.css" <<'CSS'
@@ -766,15 +707,7 @@ CSS
   local term_bright_blue term_bright_magenta term_bright_cyan term_bright_white
   local gtk_mode gtk_theme gtk_scheme qt_style dunst_bg dunst_fg dunst_accent
   case "$theme" in
-    "Nothing OS")
-      term_bg="#0c0d0f"; term_fg="#f2f2f2"; term_cursor="#e53935"; term_selection="#39302f"
-      term_black="#0c0d0f"; term_red="#e53935"; term_green="#a7d46f"; term_yellow="#f0b35b"
-      term_blue="#8aa8ff"; term_magenta="#d7a7ff"; term_cyan="#82d4d0"; term_white="#d5d5d5"
-      term_bright_black="#626262"; term_bright_red="#ff514b"; term_bright_green="#bce58b"; term_bright_yellow="#ffd27e"
-      term_bright_blue="#a9bdff"; term_bright_magenta="#e5c2ff"; term_bright_cyan="#a0e6e1"; term_bright_white="#ffffff"
-      dunst_bg="#0c0d0f"; dunst_fg="#f2f2f2"; dunst_accent="#e53935"
-      ;;
-    "Nothing OS 2")
+    "Nothing extra 1")
       term_bg="#080808"; term_fg="#eeeeee"; term_cursor="#ff6b00"; term_selection="#3a2618"
       term_black="#080808"; term_red="#ff6b00"; term_green="#b8d98b"; term_yellow="#ff9a43"
       term_blue="#9ab4ff"; term_magenta="#d6a7ff"; term_cyan="#8fd7d2"; term_white="#bdbdbd"
@@ -782,7 +715,7 @@ CSS
       term_bright_blue="#b1c5ff"; term_bright_magenta="#e5c1ff"; term_bright_cyan="#a8e5df"; term_bright_white="#ffffff"
       dunst_bg="#080808"; dunst_fg="#eeeeee"; dunst_accent="#ff6b00"
       ;;
-    "Nothing OS 3")
+    "Nothing extra 2")
       term_bg="#0f0f0f"; term_fg="#f3f3f1"; term_cursor="#d71920"; term_selection="#3b2728"
       term_black="#0f0f0f"; term_red="#d71920"; term_green="#b8c58e"; term_yellow="#f3be79"
       term_blue="#9da9b8"; term_magenta="#c5a3a5"; term_cyan="#9eb6b3"; term_white="#c7c7c5"
@@ -790,7 +723,7 @@ CSS
       term_bright_blue="#bdc7d5"; term_bright_magenta="#dfc0c2"; term_bright_cyan="#bbd1cd"; term_bright_white="#ffffff"
       dunst_bg="#0f0f0f"; dunst_fg="#f3f3f1"; dunst_accent="#d71920"
       ;;
-    "Nothing OS 4")
+    "Nothing OS - Light")
       term_bg="#f2f1ed"; term_fg="#252522"; term_cursor="#d92a22"; term_selection="#d8d5cc"
       term_black="#252522"; term_red="#c32620"; term_green="#596b43"; term_yellow="#9b5b0a"
       term_blue="#526785"; term_magenta="#80566d"; term_cyan="#376d6a"; term_white="#d8d6cf"
@@ -798,7 +731,7 @@ CSS
       term_bright_blue="#405a7d"; term_bright_magenta="#71445f"; term_bright_cyan="#2d605d"; term_bright_white="#ffffff"
       dunst_bg="#f2f1ed"; dunst_fg="#252522"; dunst_accent="#d92a22"
       ;;
-    "Nothing OS 4 (DARK)")
+    "Nothing OS - Dark")
       term_bg="#191a19"; term_fg="#eeede7"; term_cursor="#e23830"; term_selection="#44302f"
       term_black="#191a19"; term_red="#e23830"; term_green="#b4c38a"; term_yellow="#e5ad5c"
       term_blue="#a5b0bd"; term_magenta="#d0a7ad"; term_cyan="#9ec1bb"; term_white="#d0cfc8"
@@ -816,7 +749,7 @@ CSS
       ;;
   esac
 
-  if [[ "$theme" == "Nothing OS 4" ]]; then
+  if [[ "$theme" == "Nothing OS - Light" ]]; then
     gtk_mode="light"; gtk_theme="Adwaita"; gtk_scheme="prefer-light"; qt_style="Adwaita"
   else
     gtk_mode="dark"; gtk_theme="Adwaita-dark"; gtk_scheme="prefer-dark"; qt_style="Adwaita-Dark"
@@ -956,7 +889,7 @@ EOF
       sed '/^@import url("theme-colors.css");$/d' "$wofi_dir/style.css"
     } > "$wofi_dir/theme-style.css"
   fi
-  if [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" ]] && [[ -f "$wofi_dir/theme-overrides.css" ]]; then
+  if [[ "$theme" == "Nothing OS - Light" || "$theme" == "Nothing OS - Dark" ]] && [[ -f "$wofi_dir/theme-overrides.css" ]]; then
     cat "$wofi_dir/theme-overrides.css" >> "$wofi_dir/theme-style.css"
   fi
 
@@ -967,14 +900,14 @@ EOF
         hyprctl keyword general:col.inactive_border "$inactive_border" >/dev/null 2>&1 || true
       fi
     fi
-    if [[ "$previous" != "$theme" ]] && [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" || "$previous" == "Nothing OS 4" || "$previous" == "Nothing OS 4 (DARK)" ]]; then
+    if [[ "$previous" != "$theme" ]] && [[ "$theme" == "Nothing OS - Light" || "$theme" == "Nothing OS - Dark" || "$previous" == "Nothing OS - Light" || "$previous" == "Nothing OS - Dark" ]]; then
       "$HOME/.local/bin/random-wallpaper" &
     fi
-    if [[ "$theme" == "Nothing OS 4" || "$theme" == "Nothing OS 4 (DARK)" ]]; then
+    if [[ "$theme" == "Nothing OS - Light" || "$theme" == "Nothing OS - Dark" ]]; then
       hyprctl keyword general:gaps_in 9 || true
       hyprctl keyword general:gaps_out 16 || true
       hyprctl keyword decoration:rounding 6 || true
-    elif [[ "$theme" == "Nothing OS 3" ]]; then
+    elif [[ "$theme" == "Nothing extra 2" ]]; then
       hyprctl keyword general:gaps_in 8 >/dev/null 2>&1 || true
       hyprctl keyword general:gaps_out 14 >/dev/null 2>&1 || true
       hyprctl keyword decoration:rounding 16 >/dev/null 2>&1 || true
@@ -989,41 +922,38 @@ EOF
 }
 
 if [[ "${1:-}" == "--apply-current" ]]; then
-  current_theme=$(cat "$state_file" 2>/dev/null || printf 'Default')
+  current_theme=$(read_current_theme)
   case "$current_theme" in
-    Default|"Nothing OS"|"Nothing OS 2"|"Nothing OS 3"|"Nothing OS 4"|"Nothing OS 4 (DARK)") apply_theme "$current_theme" ;;
+    Default|"Nothing OS - Light"|"Nothing OS - Dark"|"Nothing extra 1"|"Nothing extra 2") apply_theme "$current_theme" ;;
     *) apply_theme Default ;;
   esac
   exit 0
 fi
 
-current_theme=$(cat "$state_file" 2>/dev/null || printf 'Default')
+current_theme=$(read_current_theme)
 default_label="Default"
-nothing_label="Nothing OS"
-second_nothing_label="Nothing OS 2"
-third_nothing_label="Nothing OS 3"
-fourth_nothing_label="Nothing OS 4"
-dark_fourth_nothing_label="Nothing OS 4 (DARK)"
+light_label="Nothing OS - Light"
+dark_label="Nothing OS - Dark"
+extra_one_label="Nothing extra 1"
+extra_two_label="Nothing extra 2"
 case "$current_theme" in
-  "Nothing OS") nothing_label+=" (current)" ;;
-  "Nothing OS 2") second_nothing_label+=" (current)" ;;
-  "Nothing OS 3") third_nothing_label+=" (current)" ;;
-  "Nothing OS 4") fourth_nothing_label+=" (current)" ;;
-  "Nothing OS 4 (DARK)") dark_fourth_nothing_label+=" (current)" ;;
+  "Nothing OS - Light") light_label+=" (current)" ;;
+  "Nothing OS - Dark") dark_label+=" (current)" ;;
+  "Nothing extra 1") extra_one_label+=" (current)" ;;
+  "Nothing extra 2") extra_two_label+=" (current)" ;;
   *) default_label+=" (current)" ;;
 esac
 
-selected=$(printf '%s\n' "$default_label" "$nothing_label" "$second_nothing_label" "$third_nothing_label" "$fourth_nothing_label" "$dark_fourth_nothing_label" |
-  wofi --dmenu --prompt "Themes" --width 300 --height 270 --cache-file /dev/null) || exit 0
+selected=$(printf '%s\n' "$default_label" "$light_label" "$dark_label" "$extra_one_label" "$extra_two_label" |
+  wofi --dmenu --prompt "Themes" --width 300 --height 240 --cache-file /dev/null) || exit 0
 [[ -n "$selected" ]] || exit 0
 
 case "$selected" in
   "Default"|"Default (current)") selected_theme="Default" ;;
-  "Nothing OS"|"Nothing OS (current)") selected_theme="Nothing OS" ;;
-  "Nothing OS 2"|"Nothing OS 2 (current)") selected_theme="Nothing OS 2" ;;
-  "Nothing OS 3"|"Nothing OS 3 (current)") selected_theme="Nothing OS 3" ;;
-  "Nothing OS 4"|"Nothing OS 4 (current)") selected_theme="Nothing OS 4" ;;
-  "Nothing OS 4 (DARK)"|"Nothing OS 4 (DARK) (current)") selected_theme="Nothing OS 4 (DARK)" ;;
+  "Nothing OS - Light"|"Nothing OS - Light (current)") selected_theme="Nothing OS - Light" ;;
+  "Nothing OS - Dark"|"Nothing OS - Dark (current)") selected_theme="Nothing OS - Dark" ;;
+  "Nothing extra 1"|"Nothing extra 1 (current)") selected_theme="Nothing extra 1" ;;
+  "Nothing extra 2"|"Nothing extra 2 (current)") selected_theme="Nothing extra 2" ;;
   *) exit 0 ;;
 esac
 apply_theme "$selected_theme"

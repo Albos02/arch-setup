@@ -133,25 +133,21 @@ local themeBorders = {
         active = { "rgba(ff4444ee)", "rgba(00ff99ee)" },
         inactive = "rgba(595959aa)",
     },
-    ["Nothing OS"] = {
-        active = { "rgba(eeeeeeff)", "rgba(e53935ff)" },
-        inactive = "rgba(777777aa)",
-    },
-    ["Nothing OS 2"] = {
-        active = { "rgba(ff6b00ff)", "rgba(ff6b00ff)" },
-        inactive = "rgba(666666aa)",
-    },
-    ["Nothing OS 3"] = {
-        active = { "rgba(eeeeeeff)", "rgba(d71920ff)" },
-        inactive = "rgba(555555aa)",
-    },
-    ["Nothing OS 4"] = {
+    ["Nothing OS - Light"] = {
         active = { "rgba(d92a22ff)", "rgba(333333ff)" },
         inactive = "rgba(77756faa)",
     },
-    ["Nothing OS 4 (DARK)"] = {
+    ["Nothing OS - Dark"] = {
         active = { "rgba(d92a22ff)", "rgba(eeeeebff)" },
         inactive = "rgba(777773aa)",
+    },
+    ["Nothing extra 1"] = {
+        active = { "rgba(ff6b00ff)", "rgba(ff6b00ff)" },
+        inactive = "rgba(666666aa)",
+    },
+    ["Nothing extra 2"] = {
+        active = { "rgba(eeeeeeff)", "rgba(d71920ff)" },
+        inactive = "rgba(555555aa)",
     },
 }
 local borderTheme = themeBorders[savedTheme] or themeBorders["Default"]

@@ -225,11 +225,10 @@ except OSError:
 
 theme_colors = {
     "Default": ("#00c8ff", "rgba(0,200,255,0.25)", "rgba(0,200,255,0.35)", "rgba(20, 20, 28, 0.95)"),
-    "Nothing OS": ("#e53935", "rgba(229,57,53,0.25)", "rgba(229,57,53,0.35)", "rgba(12, 13, 15, 0.97)"),
-    "Nothing OS 2": ("#ff6b00", "rgba(255,107,0,0.25)", "rgba(255,107,0,0.35)", "rgba(8, 8, 8, 0.98)"),
-    "Nothing OS 3": ("#d71920", "rgba(215,25,32,0.25)", "rgba(215,25,32,0.35)", "rgba(15, 15, 15, 0.98)"),
-    "Nothing OS 4": ("#d92a22", "rgba(217,42,34,0.14)", "rgba(217,42,34,0.24)", "rgba(242, 241, 237, 0.99)"),
-    "Nothing OS 4 (DARK)": ("#e23830", "rgba(226,56,48,0.16)", "rgba(226,56,48,0.26)", "rgba(25, 26, 25, 0.99)"),
+    "Nothing OS - Light": ("#d92a22", "rgba(217,42,34,0.14)", "rgba(217,42,34,0.24)", "rgba(242, 241, 237, 0.99)"),
+    "Nothing OS - Dark": ("#e23830", "rgba(226,56,48,0.16)", "rgba(226,56,48,0.26)", "rgba(25, 26, 25, 0.99)"),
+    "Nothing extra 1": ("#ff6b00", "rgba(255,107,0,0.25)", "rgba(255,107,0,0.35)", "rgba(8, 8, 8, 0.98)"),
+    "Nothing extra 2": ("#d71920", "rgba(215,25,32,0.25)", "rgba(215,25,32,0.35)", "rgba(15, 15, 15, 0.98)"),
 }
 accent, active_surface, active_hover, panel_background = theme_colors.get(active_theme, theme_colors["Default"])
 CSS = (
@@ -238,7 +237,7 @@ CSS = (
     .replace("rgba(0,200,255,0.35)", active_hover)
     .replace("rgba(20, 20, 28, 0.95)", panel_background)
 )
-if active_theme == "Nothing OS 4":
+if active_theme == "Nothing OS - Light":
     CSS += """
 window, box.quicksettings, label {
   font-family: "Inter", "Noto Sans", sans-serif;
@@ -287,7 +286,7 @@ scale trough {
   background: rgba(37,37,34,0.16);
 }
 """
-elif active_theme == "Nothing OS 4 (DARK)":
+elif active_theme == "Nothing OS - Dark":
     CSS += """
 window, box.quicksettings, label {
   font-family: "Inter", "Noto Sans", sans-serif;
@@ -336,7 +335,7 @@ scale trough {
   background: rgba(255,255,255,0.16);
 }
 """
-elif active_theme == "Nothing OS 2":
+elif active_theme == "Nothing extra 1":
     CSS += """
 window {
   border: 1px solid rgba(255,255,255,0.12);
@@ -359,7 +358,7 @@ window {
   border: 1px solid rgba(255,255,255,0.08);
 }
 """
-elif active_theme == "Nothing OS 3":
+elif active_theme == "Nothing extra 2":
     CSS += """
 window {
   border: 1px solid rgba(255,255,255,0.16);
@@ -471,8 +470,8 @@ class QuickSettings(Gtk.Window):
         main.get_style_context().add_class("quicksettings")
         self.add(main)
 
-        if active_theme == "Nothing OS 3":
-            heading = Gtk.Label(label="●  NOTHING  /  03", xalign=0)
+        if active_theme == "Nothing extra 2":
+            heading = Gtk.Label(label="●  NOTHING  /  EXTRA 2", xalign=0)
             heading.get_style_context().add_class("theme-heading")
             main.pack_start(heading, False, False, 0)
 

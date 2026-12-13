@@ -14,13 +14,13 @@ if (($# == 0)) && [[ -f "$config/arch-setup/theme" ]]; then
   theme=$(<"$config/arch-setup/theme")
   mode_prefixes=()
   case "$theme" in
-    "Nothing OS 4")
+    "Nothing OS - Light")
       mode_prefixes=(
         "wallpaper-light-007" "wallpaper-light-008" "wallpaper-light-009"
         "wallpaper-light-010" "wallpaper-light-011" "wallpaper-light-012"
       )
       ;;
-    "Nothing OS 4 (DARK)")
+    "Nothing OS - Dark")
       mode_prefixes=(
         "wallpaper-dark-013" "wallpaper-dark-014" "wallpaper-dark-015"
         "wallpaper-dark-016" "wallpaper-dark-017" "wallpaper-dark-018"
@@ -35,8 +35,8 @@ if (($# == 0)) && [[ -f "$config/arch-setup/theme" ]]; then
         [[ -f "$image" ]] && images+=("$image")
       done
     done
-    # Preserve the prior OS 4 wallpaper as a fallback if the new mode-specific
-    # artwork has not been installed yet.
+    # Preserve the previous wallpaper as a fallback if mode-specific artwork
+    # has not been installed yet.
     if ((${#images[@]} == 0)) && [[ -f "$wallpaper_dir/orbit.jpg" ]]; then
       images=("$wallpaper_dir/orbit.jpg")
     elif ((${#images[@]} == 0)); then
