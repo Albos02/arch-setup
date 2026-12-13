@@ -6,6 +6,7 @@ state_dir="$config_home/arch-setup"
 state_file="$state_dir/theme"
 waybar_dir="$config_home/waybar"
 wofi_dir="$config_home/wofi"
+theme_script_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 
 read_current_theme() {
   local saved_theme
@@ -141,10 +142,11 @@ CSS
 @define-color menu_input_bg #292929;
 @define-color menu_text #f3f3f1;
 @define-color menu_selected #d71920;
+@define-color menu_selected_text #ffffff;
 CSS
       ;;
     Default)
-      active_border="rgba(33ccffee) rgba(00ff99ee) 45deg"
+      active_border="rgba(7aa2f7ee) rgba(7aa2f7ee) 45deg"
       inactive_border="rgba(595959aa)"
       cat > "$waybar_dir/theme-colors.css" <<'CSS'
 @define-color bar_bg rgba(17, 19, 30, 0.94);
@@ -191,12 +193,13 @@ CSS
 /* The default desktop keeps its original Waybar layout and styling. */
 CSS
       cat > "$wofi_dir/theme-colors.css" <<'CSS'
-@define-color menu_border #7c3aed;
-@define-color menu_bg rgba(23, 23, 23, 0.95);
+@define-color menu_border #7aa2f7;
+@define-color menu_bg rgba(17, 19, 30, 0.98);
 @define-color menu_input_border #3f3f46;
 @define-color menu_input_bg #27272a;
-@define-color menu_text #d4d4d8;
-@define-color menu_selected #7c3aed;
+@define-color menu_text #c8cde2;
+@define-color menu_selected #7aa2f7;
+@define-color menu_selected_text #11131e;
 CSS
       ;;
     "Nothing extra 1")
@@ -360,6 +363,7 @@ CSS
 @define-color menu_input_bg #202020;
 @define-color menu_text #eeeeee;
 @define-color menu_selected #ff6b00;
+@define-color menu_selected_text #111111;
 CSS
       ;;
     "Nothing OS - Light")
@@ -526,6 +530,7 @@ CSS
 @define-color menu_input_bg #e7e5de;
 @define-color menu_text #252522;
 @define-color menu_selected #d92a22;
+@define-color menu_selected_text #ffffff;
 CSS
       ;;
     "Nothing OS - Dark")
@@ -692,6 +697,7 @@ CSS
 @define-color menu_input_bg #2b2c2a;
 @define-color menu_text #eeede7;
 @define-color menu_selected #e23830;
+@define-color menu_selected_text #ffffff;
 CSS
       ;;
     *)
@@ -745,7 +751,7 @@ CSS
       term_blue="#7aa2f7"; term_magenta="#bb9af7"; term_cyan="#7dcfff"; term_white="#a9b1d6"
       term_bright_black="#414868"; term_bright_red="#ff899d"; term_bright_green="#9fe044"; term_bright_yellow="#faba4a"
       term_bright_blue="#8db0ff"; term_bright_magenta="#c7a9ff"; term_bright_cyan="#a4daff"; term_bright_white="#c0caf5"
-      dunst_bg="#1e1e2e"; dunst_fg="#cdd6f4"; dunst_accent="#7c3aed"
+      dunst_bg="#1a1b26"; dunst_fg="#c0caf5"; dunst_accent="#7aa2f7"
       ;;
   esac
 
@@ -754,6 +760,33 @@ CSS
   else
     gtk_mode="dark"; gtk_theme="Adwaita-dark"; gtk_scheme="prefer-dark"; qt_style="Adwaita-Dark"
   fi
+
+  # Keep apps with their own palette loaders in sync with this selection.
+  ARCH_SETUP_THEME="$theme" \
+    ARCH_SETUP_MODE="$gtk_mode" \
+    ARCH_SETUP_BG="$term_bg" \
+    ARCH_SETUP_FG="$term_fg" \
+    ARCH_SETUP_ACCENT="$dunst_accent" \
+    ARCH_SETUP_SELECTION="$term_selection" \
+    ARCH_SETUP_MUTED="$term_bright_black" \
+    ARCH_SETUP_PANEL="$term_selection" \
+    ARCH_SETUP_RED="$term_red" \
+    ARCH_SETUP_GREEN="$term_green" \
+    ARCH_SETUP_YELLOW="$term_yellow" \
+    ARCH_SETUP_BLUE="$term_blue" \
+    ARCH_SETUP_MAGENTA="$term_magenta" \
+    ARCH_SETUP_CYAN="$term_cyan" \
+    ARCH_SETUP_WHITE="$term_white" \
+    ARCH_SETUP_BLACK="$term_black" \
+    ARCH_SETUP_BRIGHT_BLACK="$term_bright_black" \
+    ARCH_SETUP_BRIGHT_RED="$term_bright_red" \
+    ARCH_SETUP_BRIGHT_GREEN="$term_bright_green" \
+    ARCH_SETUP_BRIGHT_YELLOW="$term_bright_yellow" \
+    ARCH_SETUP_BRIGHT_BLUE="$term_bright_blue" \
+    ARCH_SETUP_BRIGHT_MAGENTA="$term_bright_magenta" \
+    ARCH_SETUP_BRIGHT_CYAN="$term_bright_cyan" \
+    ARCH_SETUP_BRIGHT_WHITE="$term_bright_white" \
+    "$theme_script_dir/apply-app-theme"
 
   : > "$config_home/arch-setup/foot-theme.ini"
   local foot_section

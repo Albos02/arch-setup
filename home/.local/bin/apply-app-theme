@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Apply the active desktop palette to apps with their own theme settings."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+
+
+home = Path.home()
+config_home = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+state_dir = config_home / "arch-setup"
+state_dir.mkdir(parents=True, exist_ok=True)
+
+theme_name = os.environ.get("ARCH_SETUP_THEME", "Default")
+mode = os.environ.get("ARCH_SETUP_MODE", "dark")
+background = os.environ.get("ARCH_SETUP_BG", "#1a1b26")
+foreground = os.environ.get("ARCH_SETUP_FG", "#c0caf5")
+accent = os.environ.get("ARCH_SETUP_ACCENT", "#7aa2f7")
+selection = os.environ.get("ARCH_SETUP_SELECTION", "#33415e")
+muted = os.environ.get("ARCH_SETUP_MUTED", "#747d9b")
+panel = os.environ.get("ARCH_SETUP_PANEL", selection)
+red = os.environ.get("ARCH_SETUP_RED", accent)
+green = os.environ.get("ARCH_SETUP_GREEN", accent)
+yellow = os.environ.get("ARCH_SETUP_YELLOW", accent)
+blue = os.environ.get("ARCH_SETUP_BLUE", accent)
+magenta = os.environ.get("ARCH_SETUP_MAGENTA", accent)
+cyan = os.environ.get("ARCH_SETUP_CYAN", accent)
+white = os.environ.get("ARCH_SETUP_WHITE", foreground)
+black = os.environ.get("ARCH_SETUP_BLACK", background)
+bright = [
+    os.environ.get(f"ARCH_SETUP_BRIGHT_{name}", color)
+    for name, color in zip(
+        ("BLACK", "RED", "GREEN", "YELLOW", "BLUE", "MAGENTA", "CYAN", "WHITE"),
+        (muted, red, green, yellow, blue, magenta, cyan, white),
+    )
+]
+
+
+def readable_text(color: str) -> str:
+    channels = [int(color.lstrip("#")[index:index + 2], 16) / 255 for index in (0, 2, 4)]
+    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return "#111111" if luminance > 0.179 else "#ffffff"
+
+
+def write_omarchy_colors() -> None:
+    # Omawrite and Omacalc consume Omarchy's documented current theme path and
+    # watch it for changes. Updating the resolved file also keeps other apps
+    # using that same palette in sync. Save the original once for easy restore.
+    current_theme = home / ".local/state/omarchy/current/theme"
+    colors_file = current_theme / "colors.toml"
+    try:
+        colors_file.parent.mkdir(parents=True, exist_ok=True)
+        resolved_file = colors_file.resolve()
+        if resolved_file.exists() and "managed by arch-setup" not in resolved_file.read_text(
+            encoding="utf-8", errors="replace"
+        ):
+            path_id = hashlib.sha256(str(resolved_file).encode()).hexdigest()[:12]
+            backup = state_dir / f"omarchy-colors-{path_id}.toml.original"
+            if not backup.exists():
+                shutil.copy2(resolved_file, backup)
+
+        ansi = [black, red, green, yellow, blue, magenta, cyan, white, *bright]
+        lines = [
+            "# managed by arch-setup theme-menu",
+            f'mode = "{mode}"',
+            f'accent = "{accent}"',
+            f'cursor = "{foreground}"',
+            f'foreground = "{foreground}"',
+            f'background = "{background}"',
+            f'selection = "{accent}"',
+            f'selection_background = "{selection}"',
+            f'selection_foreground = "{readable_text(selection)}"',
+            f'bright_foreground = "{readable_text(accent)}"',
+            f'lighter_background = "{panel}"',
+        ]
+        lines.extend(f'color{index} = "{color}"' for index, color in enumerate(ansi))
+        temp_file = resolved_file.with_name(f".{resolved_file.name}.arch-setup.tmp")
+        temp_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        temp_file.replace(resolved_file)
+    except OSError as error:
+        print(f"Could not update Omawrite/Omacalc palette: {error}", file=os.sys.stderr)
+
+
+def write_btop_theme() -> None:
+    btop_dir = config_home / "btop"
+    config_file = btop_dir / "btop.conf"
+    theme_dir = btop_dir / "themes"
+    theme_file = theme_dir / "arch-setup.theme"
+    if not config_file.exists() and shutil.which("btop") is None:
+        return
+
+    btop_dir.mkdir(parents=True, exist_ok=True)
+    theme_dir.mkdir(parents=True, exist_ok=True)
+    theme_file.write_text(
+        "\n".join(
+            [
+                f'theme[main_bg]="{background}"',
+                f'theme[main_fg]="{foreground}"',
+                f'theme[title]="{foreground}"',
+                f'theme[hi_fg]="{accent}"',
+                f'theme[selected_bg]="{selection}"',
+                f'theme[selected_fg]="{foreground}"',
+                f'theme[inactive_fg]="{muted}"',
+                f'theme[proc_misc]="{accent}"',
+                f'theme[cpu_box]="{muted}"',
+                f'theme[mem_box]="{muted}"',
+                f'theme[net_box]="{muted}"',
+                f'theme[proc_box]="{muted}"',
+                f'theme[div_line]="{muted}"',
+                f'theme[temp_start]="{green}"',
+                f'theme[temp_mid]="{yellow}"',
+                f'theme[temp_end]="{red}"',
+                f'theme[cpu_start]="{green}"',
+                f'theme[cpu_mid]="{yellow}"',
+                f'theme[cpu_end]="{red}"',
+                f'theme[free_start]="{green}"',
+                f'theme[free_mid]="{yellow}"',
+                f'theme[free_end]="{red}"',
+                f'theme[cached_start]="{blue}"',
+                f'theme[cached_mid]="{cyan}"',
+                f'theme[cached_end]="{accent}"',
+                f'theme[available_start]="{green}"',
+                f'theme[available_mid]="{yellow}"',
+                f'theme[available_end]="{red}"',
+                f'theme[used_start]="{green}"',
+                f'theme[used_mid]="{yellow}"',
+                f'theme[used_end]="{red}"',
+                f'theme[download_start]="{cyan}"',
+                f'theme[download_mid]="{blue}"',
+                f'theme[download_end]="{accent}"',
+                f'theme[upload_start]="{magenta}"',
+                f'theme[upload_mid]="{red}"',
+                f'theme[upload_end]="{accent}"',
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    config_lines = config_file.read_text(encoding="utf-8").splitlines() if config_file.exists() else []
+    setting = 'color_theme = "arch-setup"'
+    replaced = False
+    for index, line in enumerate(config_lines):
+        if line.lstrip().startswith("color_theme ="):
+            config_lines[index] = setting
+            replaced = True
+    if not replaced:
+        config_lines.append(setting)
+    config_file.write_text("\n".join(config_lines) + "\n", encoding="utf-8")
+
+
+def vscode_customizations() -> tuple[dict[str, str], dict[str, object]]:
+    colors = {
+        "focusBorder": accent,
+        "foreground": foreground,
+        "descriptionForeground": muted,
+        "disabledForeground": muted,
+        "errorForeground": red,
+        "textLink.foreground": accent,
+        "textLink.activeForeground": blue,
+        "textBlockQuote.background": panel,
+        "textBlockQuote.border": accent,
+        "textCodeBlock.background": panel,
+        "textPreformat.foreground": cyan,
+        "textSeparator.foreground": muted,
+        "editor.background": background,
+        "editor.foreground": foreground,
+        "editorCursor.foreground": accent,
+        "editor.selectionBackground": selection,
+        "editor.inactiveSelectionBackground": panel,
+        "editor.selectionHighlightBackground": selection,
+        "editor.lineHighlightBackground": panel,
+        "editorLineNumber.foreground": muted,
+        "editorLineNumber.activeForeground": accent,
+        "editorIndentGuide.background1": panel,
+        "editorIndentGuide.activeBackground1": accent,
+        "editorWhitespace.foreground": muted,
+        "editorBracketMatch.background": panel,
+        "editorBracketMatch.border": accent,
+        "editor.findMatchBackground": selection,
+        "editor.findMatchBorder": accent,
+        "editorWidget.background": panel,
+        "editorWidget.border": muted,
+        "editorSuggestWidget.background": panel,
+        "editorSuggestWidget.border": muted,
+        "editorSuggestWidget.selectedBackground": selection,
+        "editorHoverWidget.background": panel,
+        "editorHoverWidget.border": muted,
+        "editorGutter.addedBackground": green,
+        "editorGutter.modifiedBackground": yellow,
+        "editorGutter.deletedBackground": red,
+        "editorError.foreground": red,
+        "editorWarning.foreground": yellow,
+        "editorInfo.foreground": blue,
+        "sideBar.background": background,
+        "sideBar.foreground": foreground,
+        "sideBar.border": panel,
+        "sideBarTitle.foreground": accent,
+        "activityBar.background": background,
+        "activityBar.foreground": accent,
+        "activityBar.inactiveForeground": muted,
+        "activityBarBadge.background": accent,
+        "activityBarBadge.foreground": readable_text(accent),
+        "titleBar.activeBackground": background,
+        "titleBar.activeForeground": foreground,
+        "titleBar.inactiveBackground": background,
+        "titleBar.inactiveForeground": muted,
+        "statusBar.background": panel,
+        "statusBar.foreground": foreground,
+        "statusBar.border": accent,
+        "statusBar.debuggingBackground": red,
+        "statusBar.debuggingForeground": readable_text(red),
+        "statusBar.noFolderBackground": panel,
+        "tab.activeBackground": background,
+        "tab.activeForeground": foreground,
+        "tab.activeBorderTop": accent,
+        "tab.inactiveBackground": panel,
+        "tab.inactiveForeground": muted,
+        "tab.border": background,
+        "panel.background": background,
+        "panel.border": panel,
+        "panelTitle.activeForeground": accent,
+        "panelTitle.inactiveForeground": muted,
+        "terminal.background": background,
+        "terminal.foreground": foreground,
+        "terminalCursor.foreground": accent,
+        "terminal.selectionBackground": selection,
+        "input.background": panel,
+        "input.foreground": foreground,
+        "input.border": muted,
+        "inputOption.activeBorder": accent,
+        "button.background": accent,
+        "button.foreground": readable_text(accent),
+        "button.hoverBackground": accent,
+        "dropdown.background": panel,
+        "dropdown.foreground": foreground,
+        "dropdown.border": muted,
+        "list.activeSelectionBackground": selection,
+        "list.activeSelectionForeground": foreground,
+        "list.inactiveSelectionBackground": panel,
+        "list.hoverBackground": panel,
+        "list.highlightForeground": accent,
+        "menu.background": panel,
+        "menu.foreground": foreground,
+        "menu.selectionBackground": selection,
+        "menu.selectionForeground": foreground,
+        "notificationCenterHeader.background": panel,
+        "notifications.background": panel,
+        "notifications.foreground": foreground,
+        "badge.background": accent,
+        "badge.foreground": readable_text(accent),
+        "progressBar.background": accent,
+        "gitDecoration.addedResourceForeground": green,
+        "gitDecoration.modifiedResourceForeground": yellow,
+        "gitDecoration.deletedResourceForeground": red,
+        "gitDecoration.untrackedResourceForeground": cyan,
+        "diffEditor.insertedTextBackground": green + "33",
+        "diffEditor.removedTextBackground": red + "33",
+    }
+    token_rules = [
+        {"name": "Arch Setup palette: comments", "scope": ["comment", "punctuation.definition.comment"], "settings": {"foreground": muted}},
+        {"name": "Arch Setup palette: keywords", "scope": ["keyword", "storage", "storage.type"], "settings": {"foreground": accent}},
+        {"name": "Arch Setup palette: strings", "scope": ["string", "string.quoted"], "settings": {"foreground": green}},
+        {"name": "Arch Setup palette: constants", "scope": ["constant.numeric", "constant.language"], "settings": {"foreground": yellow}},
+        {"name": "Arch Setup palette: functions", "scope": ["entity.name.function", "support.function"], "settings": {"foreground": blue}},
+        {"name": "Arch Setup palette: types", "scope": ["entity.name.type", "support.type", "entity.name.class"], "settings": {"foreground": cyan}},
+        {"name": "Arch Setup palette: markup", "scope": ["entity.name.tag", "entity.other.attribute-name"], "settings": {"foreground": magenta}},
+        {"name": "Arch Setup palette: symbols", "scope": ["constant.other", "variable.language"], "settings": {"foreground": red}},
+    ]
+    return colors, {"textMateRules": token_rules}
+
+
+def write_vscode_settings() -> None:
+    targets = [
+        (config_home / "Code/User/settings.json", "code"),
+        (config_home / "Code - OSS/User/settings.json", "code-oss"),
+        (config_home / "VSCodium/User/settings.json", "codium"),
+    ]
+    for settings_file, executable in targets:
+        if not settings_file.exists() and shutil.which(executable) is None:
+            continue
+        settings_file.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            settings = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
+        except (json.JSONDecodeError, OSError) as error:
+            print(f"Could not update {settings_file}: {error}", file=os.sys.stderr)
+            continue
+        if not isinstance(settings, dict):
+            continue
+
+        colors, tokens = vscode_customizations()
+        customizations = settings.setdefault("workbench.colorCustomizations", {})
+        if not isinstance(customizations, dict):
+            customizations = {}
+            settings["workbench.colorCustomizations"] = customizations
+        customizations.update(colors)
+
+        token_customizations = settings.setdefault("editor.tokenColorCustomizations", {})
+        if not isinstance(token_customizations, dict):
+            token_customizations = {}
+            settings["editor.tokenColorCustomizations"] = token_customizations
+        token_rules = token_customizations.get("textMateRules", [])
+        if not isinstance(token_rules, list):
+            token_rules = []
+        token_rules = [
+            rule
+            for rule in token_rules
+            if not (isinstance(rule, dict) and str(rule.get("name", "")).startswith("Arch Setup palette:"))
+        ]
+        token_customizations["textMateRules"] = token_rules + tokens["textMateRules"]
+        settings_file.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write_gtk_theme() -> None:
+    accent_foreground = readable_text(accent)
+    css = "\n".join(
+        [
+            f"@define-color accent_color {accent};",
+            f"@define-color accent_bg_color {accent};",
+            f"@define-color accent_fg_color {accent_foreground};",
+            f"@define-color theme_selected_bg_color {accent};",
+            f"@define-color theme_selected_fg_color {accent_foreground};",
+            f"@define-color error_color {red};",
+            f"@define-color success_color {green};",
+            f"@define-color warning_color {yellow};",
+            "",
+        ]
+    )
+    import_line = '@import url("arch-setup-theme.css");'
+    for version in ("gtk-3.0", "gtk-4.0"):
+        gtk_dir = config_home / version
+        gtk_dir.mkdir(parents=True, exist_ok=True)
+        (gtk_dir / "arch-setup-theme.css").write_text(css, encoding="utf-8")
+        main_css = gtk_dir / "gtk.css"
+        old_css = main_css.read_text(encoding="utf-8") if main_css.exists() else ""
+        old_css = "\n".join(line for line in old_css.splitlines() if line.strip() != import_line)
+        main_css.write_text(import_line + "\n" + old_css.lstrip("\n"), encoding="utf-8")
+
+
+def write_blender_palette() -> None:
+    palette = {
+        "theme": theme_name,
+        "mode": mode,
+        "background": background,
+        "foreground": foreground,
+        "accent": accent,
+        "accentForeground": readable_text(accent),
+        "selection": selection,
+        "panel": panel,
+        "muted": muted,
+    }
+    palette_file = state_dir / "blender-palette.json"
+    palette_file.write_text(json.dumps(palette, indent=2) + "\n", encoding="utf-8")
+    startup = state_dir / "blender-scripts/startup"
+    startup.mkdir(parents=True, exist_ok=True)
+    theme_script = Path(__file__).with_name("blender-theme.py")
+    startup_script = startup / "arch_setup_theme.py"
+    if startup_script.is_symlink() or startup_script.exists():
+        startup_script.unlink()
+    startup_script.symlink_to(theme_script.resolve())
+
+
+write_omarchy_colors()
+write_btop_theme()
+write_vscode_settings()
+write_gtk_theme()
+write_blender_palette()

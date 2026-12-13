@@ -224,7 +224,7 @@ except OSError:
     active_theme = "Default"
 
 theme_colors = {
-    "Default": ("#00c8ff", "rgba(0,200,255,0.25)", "rgba(0,200,255,0.35)", "rgba(20, 20, 28, 0.95)"),
+    "Default": ("#7aa2f7", "rgba(122,162,247,0.16)", "rgba(122,162,247,0.26)", "rgba(20, 20, 28, 0.95)"),
     "Nothing OS - Light": ("#d92a22", "rgba(217,42,34,0.14)", "rgba(217,42,34,0.24)", "rgba(242, 241, 237, 0.99)"),
     "Nothing OS - Dark": ("#e23830", "rgba(226,56,48,0.16)", "rgba(226,56,48,0.26)", "rgba(25, 26, 25, 0.99)"),
     "Nothing extra 1": ("#ff6b00", "rgba(255,107,0,0.25)", "rgba(255,107,0,0.35)", "rgba(8, 8, 8, 0.98)"),

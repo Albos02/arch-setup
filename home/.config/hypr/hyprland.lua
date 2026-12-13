@@ -91,6 +91,7 @@ hl.env("VISUAL", "nano")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_STYLE_OVERRIDE", "Adwaita-Dark")
 hl.env("GTK_THEME", "Adwaita-dark")
+hl.env("BLENDER_USER_SCRIPTS", "/home/albos02/.config/arch-setup/blender-scripts")
 hl.env("SDL_VIDEO_DRIVER", "wayland")
 
 
@@ -130,7 +131,7 @@ end
 
 local themeBorders = {
     ["Default"] = {
-        active = { "rgba(ff4444ee)", "rgba(00ff99ee)" },
+        active = { "rgba(7aa2f7ee)", "rgba(7aa2f7ee)" },
         inactive = "rgba(595959aa)",
     },
     ["Nothing OS - Light"] = {

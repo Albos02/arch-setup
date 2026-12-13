@@ -53,5 +53,5 @@ window {
 }
 
 #text:selected {
-    color: #ffffff;
+    color: @menu_selected_text;
 }
