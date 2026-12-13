@@ -1,3 +1,5 @@
 # Office and document tools.
 pacman libreoffice-still
 pacman asciidoc
+aur omawrite
+omarchy omacalc

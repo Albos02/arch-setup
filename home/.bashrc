@@ -9,6 +9,10 @@ alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
 
+# Default terminal editor for CLI tools.
+export EDITOR=nano
+export VISUAL=nano
+
 # opencode
 export PATH=/home/albos02/.opencode/bin:$PATH
 # user scripts managed by arch-setup (fix-x11-display, quick-menu, ...)

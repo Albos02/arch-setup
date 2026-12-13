@@ -25,20 +25,20 @@ The installer backs up each existing conflicting user config to `~/.local/share/
 
 ### Package categories
 
-Installation is split into sub-scripts in `scripts/`. Each asks at the start whether to install that category; Enter accepts the default shown (`[Y/n]` for core, `[y/N]` for the rest). With no terminal attached, the shown default is used.
+Installation is split into sub-scripts in `scripts/`. Each asks at the start whether to install that category; Enter accepts the default shown (`[Y/n]` for core and Office, `[y/N]` for the rest). With no terminal attached, the shown default is used.
 
 | Category | Script | Contents | Default |
 | --- | --- | --- | --- |
-| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, systemd services | yes |
+| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, yay, feh, nano, systemd services | yes |
 | Browsers | `scripts/install-browsers.sh` | Firefox, Brave | no |
 | Development | `scripts/install-development.sh` | Editors, runtimes, Android tools, Ollama | no |
-| Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc | no |
+| Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc, omawrite, omacalc | yes |
 | Graphics | `scripts/install-graphics.sh` | Blender, Inkscape, Bambu Studio | no |
 | Media | `scripts/install-media.sh` | VLC, cliamp | no |
 | Games | `scripts/install-games.sh` | Heroic Games Launcher, Steam, Minecraft Launcher (Java Edition) via Flathub | no |
 | Utilities | `scripts/install-utilities.sh` | Shell tools, file sharing, printing, VPN, hardware helpers | no |
 
-`setup.sh` prompts for core first, then the other categories in the order above, so AUR builds have git/base-devel and Flatpak is available when needed. Each script reads its own `packages/<category>.txt`. Add an app with one line: `pacman <pkg>`, `aur <pkg>`, or `flatpak <app-id>`. The AUR helper and Flathub remote are set up only when a selected category needs them. Scripts can also be run directly (for example `bash scripts/install-media.sh`), in which case they do their own system upgrade first.
+`setup.sh` prompts for core first, then the other categories in the order above, so AUR builds have git/base-devel and Flatpak is available when needed. Core installs yay as the AUR helper. Each script reads its own `packages/<category>.txt`. Add an app with one line: `pacman <pkg>`, `aur <pkg>`, `omarchy <pkg>`, or `flatpak <app-id>`. The Omarchy stable repository is configured only when a selected category needs it; Office uses it for omacalc. It uses Omarchy's published `Optional TrustAll` repository setting, so only enable it if you trust packages from Omarchy. The AUR helper and Flathub remote are also set up only when needed. Feh is the default opener for common image formats, and nano is the default terminal editor. Scripts can also be run directly (for example `bash scripts/install-media.sh`), in which case they do their own system upgrade first.
 
 ### Desktop extras
 

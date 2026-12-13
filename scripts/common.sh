@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shared helpers for scripts/install-*.sh. Source this file; do not run it directly.
-# Package lists contain one entry per line: "pacman <pkg>", "aur <pkg>" or "flatpak <app-id>".
+# Package lists contain one entry per line: "pacman <pkg>", "aur <pkg>",
+# "omarchy <pkg>" or "flatpak <app-id>".
 # Lines may have full-line or trailing comments beginning with "#".
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -61,20 +62,20 @@ ensure_aur_helper() {
   if [[ -n $aur ]]; then
     return 0
   fi
-  if command -v paru >/dev/null; then
-    aur=paru
-  elif command -v yay >/dev/null; then
+  if command -v yay >/dev/null; then
     aur=yay
+  elif command -v paru >/dev/null; then
+    aur=paru
   else
     command -v git >/dev/null && command -v makepkg >/dev/null || \
       die 'git and base-devel are required to build an AUR helper; install the core category first.'
-    echo 'Installing paru-bin from the Arch User Repository...'
+    echo 'Installing yay-bin from the Arch User Repository...'
     local build_dir
     build_dir=$(mktemp -d)
-    git clone https://aur.archlinux.org/paru-bin.git "$build_dir/paru-bin"
-    (cd "$build_dir/paru-bin" && makepkg -si)
+    git clone https://aur.archlinux.org/yay-bin.git "$build_dir/yay-bin"
+    (cd "$build_dir/yay-bin" && makepkg -si)
     rm -rf -- "$build_dir"
-    aur=paru
+    aur=yay
   fi
 }
 
@@ -89,7 +90,7 @@ ensure_flatpak_remote() {
 
 install_from_list() {
   local file=$1 source name extra line
-  local -a pacman_pkgs=() aur_pkgs=() flatpak_apps=()
+  local -a pacman_pkgs=() aur_pkgs=() omarchy_pkgs=() flatpak_apps=()
   [[ -f $file ]] || die "Missing package list: $file"
   while IFS= read -r line || [[ -n $line ]]; do
     line=${line%%#*}
@@ -103,19 +104,31 @@ install_from_list() {
     case $source in
       pacman) pacman_pkgs+=("$name") ;;
       aur) aur_pkgs+=("$name") ;;
+      omarchy) omarchy_pkgs+=("$name") ;;
       flatpak) flatpak_apps+=("$name") ;;
       *) die "Unknown source '$source' in ${file#$repo_root/}: $line" ;;
     esac
   done < "$file"
 
+  if ((${#omarchy_pkgs[@]})); then
+    bash "$repo_root/scripts/configure-omarchy-repo.sh"
+  fi
   ensure_upgraded
   if ((${#pacman_pkgs[@]})); then
     echo "Installing ${#pacman_pkgs[@]} Arch package(s)..."
     sudo pacman -S --needed -- "${pacman_pkgs[@]}"
   fi
+  if ((${#omarchy_pkgs[@]})); then
+    echo "Installing ${#omarchy_pkgs[@]} Omarchy package(s)..."
+    sudo pacman -S --needed -- "${omarchy_pkgs[@]}"
+  fi
   if ((${#aur_pkgs[@]})); then
     ensure_aur_helper
     for name in "${aur_pkgs[@]}"; do
+      if [[ $name == yay-bin ]] && command -v yay >/dev/null; then
+        echo 'yay is already installed; skipping yay-bin.'
+        continue
+      fi
       if ! pacman -Qq "$name" >/dev/null 2>&1; then
         "$aur" -S --needed -- "$name"
       fi

@@ -42,13 +42,13 @@ package_questions=(
   'Install core desktop and system tools?'
   'Install browsers (Firefox, Brave)?'
   'Install development tools (editors, runtimes, Android, Ollama)?'
-  'Install office tools (LibreOffice, AsciiDoc)?'
+  'Install office tools (LibreOffice, omawrite, omacalc, AsciiDoc)?'
   'Install graphics tools (Blender, Inkscape, Bambu Studio)?'
   'Install media apps (VLC, cliamp)?'
   'Install games (Heroic, Steam, Minecraft Launcher)?'
   'Install extra utilities (shell tools, sharing, printing, VPN)?'
 )
-package_defaults=(yes no no no no no no no)
+package_defaults=(yes no no yes no no no no)
 declare -a install_category=()
 
 select_package_categories() {
@@ -73,6 +73,9 @@ install_packages() {
   if [[ $selected == 0 && $gpu != nvidia ]]; then
     echo 'No package categories selected; skipping package installation.'
     return
+  fi
+  if [[ ${install_category[3]:-no} == yes ]]; then
+    bash "$root/scripts/configure-omarchy-repo.sh"
   fi
   # One upgrade up front avoids partial upgrades; --needed skips installed packages.
   echo 'Upgrading the system before installing the selected package categories...'

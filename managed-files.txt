@@ -1,5 +1,6 @@
 # Explicit allowlist of user-owned settings; never capture entire home directories.
 .bashrc
+.config/mimeapps.list
 .config/hypr/hyprland.lua
 .config/hypr/hyprpaper.conf
 .config/waybar/config.jsonc

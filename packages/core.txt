@@ -2,6 +2,7 @@
 # One entry per line: "pacman <pkg>", "aur <pkg>" or "flatpak <app-id>".
 pacman base-devel
 pacman git
+aur yay-bin
 pacman sudo
 pacman linux-firmware
 pacman networkmanager
@@ -16,8 +17,10 @@ pacman greetd-tuigreet
 pacman hyprpaper
 pacman waybar
 pacman dunst
+pacman feh
 pacman foot
 pacman kitty
+pacman nano
 pacman wofi
 pacman syncthing
 pacman swaylock
