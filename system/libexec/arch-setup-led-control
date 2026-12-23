@@ -50,10 +50,26 @@ if [[ ! -e /proc/acpi/call ]]; then
 fi
 
 printf '%s\n' "\\WMI2.WMG0 0 0x0f $((selector << 8))" > /proc/acpi/call
-result=$(/usr/bin/cat /proc/acpi/call)
-[[ $result != Error:* ]] || { echo "SetLED failed: $result" >&2; exit 1; }
+if /usr/bin/grep -a -q 'Error:' /proc/acpi/call; then
+  echo "SetLED failed: acpi_call returned an error." >&2
+  exit 1
+else
+  grep_status=$?
+  (( grep_status == 1 )) || {
+    echo "Could not read the SetLED result from acpi_call." >&2
+    exit 1
+  }
+fi
 
 printf '%s\n' '\WMI2.WMG0 0 0x10 0' > /proc/acpi/call
-state=$(/usr/bin/cat /proc/acpi/call)
-[[ $state != Error:* ]] || { echo "LED readback failed: $state" >&2; exit 1; }
-printf '%s — firmware state %s\n' "$label" "$state"
+if /usr/bin/grep -a -q 'Error:' /proc/acpi/call; then
+  echo "LED readback failed: acpi_call returned an error." >&2
+  exit 1
+else
+  grep_status=$?
+  (( grep_status == 1 )) || {
+    echo "Could not read the LED state from acpi_call." >&2
+    exit 1
+  }
+fi
+printf '%s — firmware readback succeeded\n' "$label"
