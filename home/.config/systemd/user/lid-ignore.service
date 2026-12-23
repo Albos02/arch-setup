@@ -1,0 +1,7 @@
+[Unit]
+Description=Temporarily ignore laptop lid close events for this user session
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/systemd-inhibit --what=handle-lid-switch --who="Quick Menu" --why="User requested lid-close ignore" --mode=block /usr/bin/sleep infinity
+Restart=on-failure

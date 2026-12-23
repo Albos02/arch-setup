@@ -152,6 +152,7 @@ install_configs() {
   link_file "$root/home/.local/bin/primary-4k-monitor" "$target_home/.local/bin/primary-4k-monitor"
   # X11 apps use Hyprland's Xwayland; xauth needs ~/.Xauthority to exist first.
   "$root/scripts/configure-x11.sh"
+  bash "$root/scripts/configure-desktop-privileges.sh"
   set_dark_mode
   if compgen -G '/sys/class/power_supply/BAT*' >/dev/null && [[ $target_home == "$(getent passwd albos02 | cut -d: -f6)" ]]; then
     if systemctl --user daemon-reload; then

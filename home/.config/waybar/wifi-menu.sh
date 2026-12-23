@@ -2,7 +2,7 @@
 
 script_dir=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 gate="$script_dir/ethernet-gate.sh"
-eth_marker="/run/waybar-ethernet-blocked"
+eth_marker="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/waybar-ethernet-blocked"
 
 active=$(nmcli -t -f ACTIVE,SSID device wifi list | awk -F: '$1=="yes" {print $2; exit}')
 

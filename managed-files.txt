@@ -27,6 +27,7 @@
 .config/swaylock/config
 .config/systemd/user/power-history.service
 .config/systemd/user/power-history.timer
+.config/systemd/user/lid-ignore.service
 .local/bin/brightness-swayosd
 .local/bin/brightness-zero
 .local/bin/bt-connect

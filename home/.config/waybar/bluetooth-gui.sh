@@ -8,13 +8,12 @@ TERMINAL="foot"
 
 ensure_bluetooth_service() {
   if ! systemctl is-active --quiet bluetooth 2>/dev/null; then
-    zenity --question --title="Bluetooth" --text="Bluetooth service is not running.\nStart it now?" --width=300
-    if [ $? -eq 0 ]; then
-      pkexec systemctl start bluetooth
-      sleep 1
-    else
+    if ! systemctl start bluetooth.service; then
+      zenity --error --title="Bluetooth" \
+        --text="Could not start the Bluetooth service." --width=300
       exit 1
     fi
+    sleep 1
   fi
 }
 

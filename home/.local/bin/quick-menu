@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-LID_OVERRIDE="/etc/systemd/logind.conf.d/lid-switch.conf"
+LID_IGNORE_UNIT="lid-ignore.service"
 
 bluetooth_device_menu() {
   local mac name label selected
@@ -98,8 +98,8 @@ else
   mic_label="  Mic  "
 fi
 
-lid_label="Lid-Close: Ignore"
-if [ -f "$LID_OVERRIDE" ] && grep -q "HandleLidSwitch=ignore" "$LID_OVERRIDE" 2>/dev/null; then
+lid_label="Lid-Close: Suspend"
+if systemctl --user is-active --quiet "$LID_IGNORE_UNIT" 2>/dev/null; then
   lid_label="  Lid-Close: Ignore  "
 else
   lid_label="  Lid-Close: Suspend  "
@@ -173,10 +173,14 @@ case "$selected" in
     "$HOME/.local/bin/brightness-zero"
     ;;
   *"Lid-Close"*)
-    if [ -f "$LID_OVERRIDE" ] && grep -q "HandleLidSwitch=ignore" "$LID_OVERRIDE" 2>/dev/null; then
-      pkexec sh -c "rm -f '$LID_OVERRIDE' && systemctl restart systemd-logind"
+    if systemctl --user is-active --quiet "$LID_IGNORE_UNIT" 2>/dev/null; then
+      if ! systemctl --user stop "$LID_IGNORE_UNIT"; then
+        notify-send -u critical "Lid-Close" "Could not restore the normal lid action."
+      fi
     else
-      pkexec sh -c "mkdir -p /etc/systemd/logind.conf.d && printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\n' > '$LID_OVERRIDE' && systemctl restart systemd-logind"
+      if ! systemctl --user start "$LID_IGNORE_UNIT"; then
+        notify-send -u critical "Lid-Close" "Could not inhibit the lid action."
+      fi
     fi
     ;;
   *"Lock"*)
