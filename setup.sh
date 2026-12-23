@@ -164,6 +164,15 @@ install_configs() {
   # Syncthing ships a systemd user unit. Enabling it creates the autostart symlink
   # in ~/.config/systemd/user/default.target.wants/; --now starts this session too.
   if systemctl --user daemon-reload; then
+    if systemctl --user cat lid-ignore.service >/dev/null 2>&1; then
+      if systemctl --user enable --now lid-ignore.service; then
+        echo 'Lid-close ignore enabled by default; use the quick-menu toggle to restore suspend behavior.'
+      else
+        echo 'Could not enable lid-close ignore; check the user systemd service.' >&2
+      fi
+    else
+      echo 'Lid-ignore user service not found; run setup.sh --configs-only after syncing managed files.' >&2
+    fi
     if systemctl --user cat syncthing.service >/dev/null 2>&1; then
       systemctl --user enable --now syncthing.service
       echo 'Syncthing enabled to auto-start with the user session.'
