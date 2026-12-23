@@ -1,0 +1,2 @@
+# Allow only the fixed LED modes; the helper independently validates each mode and model.
+albos02 ALL=(root) NOPASSWD: /usr/local/libexec/arch-setup-led-control off, /usr/local/libexec/arch-setup-led-control steady, /usr/local/libexec/arch-setup-led-control breathing-fast, /usr/local/libexec/arch-setup-led-control breathing-medium, /usr/local/libexec/arch-setup-led-control breathing-slow
