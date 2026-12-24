@@ -6,7 +6,8 @@
   "margin": "6 10 0 10",
   "fixed-center": true,
   "reload_style_on_change": true,
-  "on-sigusr1": "toggle",
+  "on-sigusr1": "show",
+  "on-sigusr2": "hide",
 
   "modules-left": [
     "custom/omarchy",

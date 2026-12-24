@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Super+B toggles Waybar visibility for the active workspace.
+# Super+B toggles Waybar visibility for the active workspace's monitor.
 set -euo pipefail
 
 runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
@@ -10,41 +10,79 @@ fi
 mkdir -p -- "$runtime_dir" 2>/dev/null || :
 
 hidden_file="$runtime_dir/arch-setup-waybar-hidden-workspaces"
-state_file="$runtime_dir/arch-setup-waybar-state"
 legacy_marker="$runtime_dir/arch-setup-waybar-special-hidden"
 mode=${1:-toggle}
 
-pgrep -x waybar >/dev/null 2>&1 || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
 # Serialize workspace events and key presses so their state changes cannot race.
 exec 9>"$runtime_dir/arch-setup-waybar.lock"
 flock 9
 
-workspace=$(hyprctl activeworkspace -j 2>/dev/null) || exit 0
-jq -e . >/dev/null 2>&1 <<<"$workspace" || exit 0
-ws_name=$(jq -r '.name // ""' <<<"$workspace")
-[[ -n $ws_name ]] || exit 0
-
-if [[ ! -e $state_file ]]; then
-  applied_state=visible
-  # Migrate a hidden state written by the earlier special-workspace-only script.
-  if [[ -e $legacy_marker ]]; then
-    legacy_workspace=$(<"$legacy_marker")
-    if [[ -n $legacy_workspace ]]; then
-      printf '%s\n' "$legacy_workspace" > "$hidden_file"
-    else
+# Migrate a hidden state written by the earlier special-workspace-only script.
+if [[ -e $legacy_marker ]]; then
+  legacy_workspace=$(<"$legacy_marker")
+  if [[ -n $legacy_workspace ]]; then
+    printf '%s\n' "$legacy_workspace" > "$hidden_file"
+  else
+    workspace=$(hyprctl activeworkspace -j 2>/dev/null) || workspace=''
+    if jq -e . >/dev/null 2>&1 <<<"$workspace"; then
       ws_type=$(jq -r '.type // ""' <<<"$workspace")
       ws_id=$(jq -r '.id // 0' <<<"$workspace")
-      if [[ $ws_type == special || $ws_id -lt 0 || $ws_name == special:* ]]; then
+      ws_name=$(jq -r '.name // ""' <<<"$workspace")
+      if [[ -n $ws_name ]] && [[ $ws_type == special || $ws_id -lt 0 || $ws_name == special:* ]]; then
         printf '%s\n' "$ws_name" > "$hidden_file"
       fi
     fi
-    applied_state=hidden
-    rm -f -- "$legacy_marker"
   fi
-  printf '%s\n' "$applied_state" > "$state_file"
+  rm -f -- "$legacy_marker"
 fi
+
+# One Waybar process per monitor so SIGUSR1/SIGUSR2 can hide or show just the
+# active workspace's bar without affecting the other monitors.
+if [[ $mode == --start ]]; then
+  command -v waybar >/dev/null 2>&1 || exit 0
+  command -v hyprctl >/dev/null 2>&1 || exit 0
+
+  config="$HOME/.config/waybar/config.jsonc"
+  [[ -e $config ]] || config="$HOME/.config/waybar/config"
+  style="$HOME/.config/waybar/style.css"
+
+  monitor_workspaces=$(hyprctl monitors -j 2>/dev/null |
+    jq -r '.[] | [.name, (.activeWorkspace.name // "")] | @tsv') || exit 0
+  [[ -n $monitor_workspaces ]] || exit 0
+
+  pkill -x waybar 2>/dev/null || :
+  for _ in {1..20}; do
+    pgrep -x waybar >/dev/null 2>&1 || break
+    sleep 0.05
+  done
+
+  while IFS=$'\t' read -r monitor active_ws; do
+    [[ -n $monitor ]] || continue
+    safe_monitor=${monitor//[^A-Za-z0-9_.-]/_}
+    wrapper="$runtime_dir/waybar-$safe_monitor.jsonc"
+    start_hidden=false
+    if [[ -n $active_ws && -e $hidden_file ]] && grep -Fxq -- "$active_ws" "$hidden_file"; then
+      start_hidden=true
+    fi
+    jq -n --arg include "$config" --arg output "$monitor" --argjson start_hidden "$start_hidden" \
+      '{include: $include, output: $output, start_hidden: $start_hidden}' > "$wrapper"
+    # Close the lock descriptor in the long-lived child so it does not hold the lock.
+    ARCH_SETUP_WAYBAR_OUTPUT="$monitor" setsid waybar -c "$wrapper" -s "$style" \
+      9>&- >/dev/null 2>&1 </dev/null &
+  done <<<"$monitor_workspaces"
+  exit 0
+fi
+
+pgrep -x waybar >/dev/null 2>&1 || exit 0
+
+workspace=$(hyprctl activeworkspace -j 2>/dev/null) || exit 0
+jq -e . >/dev/null 2>&1 <<<"$workspace" || exit 0
+ws_name=$(jq -r '.name // ""' <<<"$workspace")
+monitor=$(jq -r '.monitor // ""' <<<"$workspace")
+[[ -n $ws_name ]] || exit 0
+[[ -n $monitor ]] || exit 0
 
 if [[ $mode != --sync && $mode != --restore ]]; then
   temp_file=$(mktemp "$runtime_dir/waybar-hidden.XXXXXX")
@@ -57,14 +95,25 @@ if [[ $mode != --sync && $mode != --restore ]]; then
   mv -f -- "$temp_file" "$hidden_file"
 fi
 
-desired_state=visible
-if [[ -e $hidden_file ]] && grep -Fxq -- "$ws_name" "$hidden_file"; then
-  desired_state=hidden
-fi
-applied_state=$(<"$state_file")
+find_waybar_pid() {
+  local target_monitor=$1 pid environ
+  for pid in $(pgrep -x waybar 2>/dev/null || :); do
+    [[ -r /proc/$pid/environ ]] || continue
+    environ=$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null) || continue
+    if grep -Fxq -- "ARCH_SETUP_WAYBAR_OUTPUT=$target_monitor" <<<"$environ"; then
+      printf '%s\n' "$pid"
+      return 0
+    fi
+  done
+  return 1
+}
 
-if [[ $desired_state != "$applied_state" ]]; then
-  if pkill -SIGUSR1 -x waybar 2>/dev/null; then
-    printf '%s\n' "$desired_state" > "$state_file"
-  fi
+pid=$(find_waybar_pid "$monitor" || :)
+[[ -n $pid ]] || exit 0
+
+if [[ -e $hidden_file ]] && grep -Fxq -- "$ws_name" "$hidden_file"; then
+  # Waybar config maps SIGUSR2 to hide and SIGUSR1 to show.
+  kill -SIGUSR2 "$pid" 2>/dev/null || :
+else
+  kill -SIGUSR1 "$pid" 2>/dev/null || :
 fi

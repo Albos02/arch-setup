@@ -65,7 +65,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("/home/albos02/.local/bin/primary-4k-monitor")
   -- Prepare the saved theme (including Waybar's imported palette) before its
   -- first launch; later palette changes are picked up by Waybar's CSS watcher.
-  hl.exec_cmd("/home/albos02/.local/bin/theme-menu --apply-current && (waybar &) && dunst -conf /home/albos02/.config/arch-setup/dunstrc")
+  hl.exec_cmd("/home/albos02/.local/bin/theme-menu --apply-current && /home/albos02/.local/bin/toggle-waybar-special --start && dunst -conf /home/albos02/.config/arch-setup/dunstrc")
   hl.exec_cmd("hyprpaper")
   -- hyprpaper retries IPC until it is ready, so startup order is safe.
   hl.exec_cmd("/home/albos02/.local/bin/random-wallpaper")
