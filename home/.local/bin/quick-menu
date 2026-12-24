@@ -105,7 +105,7 @@ else
   lid_label="  Lid-Close: Suspend  "
 fi
 
-entries="⚙  Quick Settings\n  Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n${dark_label}\n󰏘  Themes\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n  Scan Text (OCR)\n${mic_label}"
+entries="⚙  Quick Settings\n  Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n  Audio Output\n${dark_label}\n󰏘  Themes\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n  Scan Text (OCR)\n${mic_label}"
 if [[ -r /sys/class/dmi/id/product_version ]] &&
    [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
   entries+="\n󰛨  LED Control"
@@ -141,6 +141,9 @@ case "$selected" in
     ;;
   *"Bluetooth Devices"*)
     bluetooth_device_menu
+    ;;
+  *"Audio Output"*)
+    "$HOME/.local/bin/audio-output-menu"
     ;;
   *"Bluetooth"*)
     if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then

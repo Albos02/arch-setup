@@ -33,6 +33,7 @@
 .local/bin/bt-connect
 .local/bin/bt-disconnect
 .local/bin/quick-menu
+.local/bin/audio-output-menu
 .local/bin/theme-menu
 .local/bin/apply-app-theme
 .local/bin/blender-theme.py

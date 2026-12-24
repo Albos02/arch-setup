@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+if ! sinks=$(pactl -f json list sinks 2>/dev/null); then
+  notify-send -u critical "Audio Output" "Could not connect to the audio server."
+  exit 1
+fi
+
+default_sink=$(pactl get-default-sink 2>/dev/null)
+names=()
+labels=()
+while IFS=$'\t' read -r name description; do
+  [[ -n $name ]] || continue
+  names+=("$name")
+  if [[ $name == "$default_sink" ]]; then
+    labels+=("  $description  ($name)")
+  else
+    labels+=("   $description  ($name)")
+  fi
+done < <(jq -r '.[] | [.name, (.description // .name)] | @tsv' <<< "$sinks")
+
+if ((${#names[@]} == 0)); then
+  notify-send "Audio Output" "No audio outputs available."
+  exit 0
+fi
+
+selected=$(printf '%s\n' "${labels[@]}" |
+  wofi --dmenu --prompt "Audio Output" --width 520 --height 360 --cache-file /dev/null)
+[[ -n $selected ]] || exit 0
+
+for i in "${!labels[@]}"; do
+  [[ $selected == "${labels[$i]}" ]] || continue
+  [[ ${names[$i]} == "$default_sink" ]] && exit 0
+  if ! pactl set-default-sink "${names[$i]}"; then
+    notify-send -u critical "Audio Output" "Could not switch to ${names[$i]}."
+    exit 1
+  fi
+  # Move already playing applications as well as changing the default for new ones.
+  while IFS=$'\t' read -r input_id _; do
+    [[ -n $input_id ]] && pactl move-sink-input "$input_id" "${names[$i]}" 2>/dev/null || :
+  done < <(pactl list short sink-inputs 2>/dev/null)
+  exit 0
+done

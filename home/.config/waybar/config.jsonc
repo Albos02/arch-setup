@@ -177,8 +177,8 @@
     "exec": "/home/albos02/.config/waybar/volume.sh",
     "return-type": "json",
     "interval": 1,
-    "on-click": "/home/albos02/.config/waybar/volume-click.sh",
-    "on-click-right": "foot -e sh -c 'wpctl status; sleep 3'",
+    "on-click": "/home/albos02/.local/bin/audio-output-menu",
+    "on-click-right": "/home/albos02/.config/waybar/volume-click.sh",
     "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
     "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
   },
