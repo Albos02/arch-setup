@@ -21,6 +21,8 @@ pacman feh
 pacman foot
 pacman kitty
 pacman nano
+pacman fzf
+pacman tree
 pacman wofi
 pacman syncthing
 pacman swaylock

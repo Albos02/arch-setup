@@ -10,7 +10,6 @@ pacman htop
 pacman bat
 pacman fd
 pacman ripgrep
-pacman tree
 pacman plocate
 pacman pacman-contrib
 pacman reflector

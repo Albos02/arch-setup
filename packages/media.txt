@@ -1,4 +1,5 @@
 # Media playback and music apps.
 pacman vlc
+pacman obs-studio
 pacman libdvdcss
 aur cliamp

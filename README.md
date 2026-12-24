@@ -19,7 +19,7 @@ bash setup.sh --nvidia
 
 If you copied the folder by USB instead, run `bash setup.sh --nvidia` inside the copied folder. The script invokes `sudo` for system packages/services; **run it as `albos02`, without `sudo`**. `--nvidia` installs `nvidia-open`, `nvidia-utils`, and `intel-ucode` for a Turing-or-newer NVIDIA desktop with the stock Arch `linux` kernel. If your NVIDIA card is older, check the NVIDIA section of the install guide first and omit `--nvidia` until you have selected a compatible driver.
 
-The first run upgrades the system, then asks about each [package category](#package-categories) before installing it. The core desktop is selected by default; optional apps are skipped unless you answer `y`. AUR packages are built locally and can ask questions. It also enables NetworkManager, Bluetooth, SSH, and password login when core is installed. Dark mode is enabled by default through GTK settings and Hyprland's dark GTK/Qt environment (you can still toggle it in quick settings). **Reboot after installing the NVIDIA driver.** On boot, the login screen authenticates you and launches Hyprland automatically. `--configs-only` skips package prompts/downloads; `--packages-only` skips links. Running the full command later is fine.
+The first run upgrades the system, then asks about each [package category](#package-categories) before installing it. Core and Office are selected by default; other apps are skipped unless you answer `y`. AUR packages are built locally and can ask questions. It also enables NetworkManager, Bluetooth, SSH, and password login when core is installed. Dark mode is enabled by default through GTK settings and Hyprland's dark GTK/Qt environment (you can still toggle it in quick settings). **Reboot after installing the NVIDIA driver.** On boot, the login screen authenticates you and launches Hyprland automatically. `--configs-only` skips package prompts/downloads; `--packages-only` skips links. Running the full command later is fine.
 
 The installer backs up each existing conflicting user config to `~/.local/share/arch-setup/backups/run-.../` **once** before linking it. Subsequent runs see the existing links and leave them in place. Only [managed-files.txt](managed-files.txt) paths are linked: other files in your `.config` directories are untouched. The system login configuration is handled separately (see below). For Waybar, both `~/.config/waybar/config` and `config.jsonc` point to the same tracked config. The desktop Waybar keeps the same style but hides brightness if no backlight exists; the battery module only displays on systems with a battery, and the GPU helper detects Intel or NVIDIA.
 
@@ -29,12 +29,12 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 
 | Category | Script | Contents | Default |
 | --- | --- | --- | --- |
-| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, yay, feh, nano, systemd services | yes |
+| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, yay, feh, nano, fzf, tree, systemd services | yes |
 | Browsers | `scripts/install-browsers.sh` | Firefox, Brave | no |
 | Development | `scripts/install-development.sh` | Editors, runtimes, Android tools, Ollama | no |
 | Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc, omawrite, omacalc | yes |
 | Graphics | `scripts/install-graphics.sh` | Blender, Inkscape, Bambu Studio | no |
-| Media | `scripts/install-media.sh` | VLC, cliamp | no |
+| Media | `scripts/install-media.sh` | VLC, cliamp, OBS Studio | no |
 | Games | `scripts/install-games.sh` | Heroic Games Launcher, Steam, Minecraft Launcher (Java Edition) via Flathub | no |
 | Utilities | `scripts/install-utilities.sh` | Shell tools, file sharing, printing, VPN, hardware helpers | no |
 

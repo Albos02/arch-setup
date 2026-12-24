@@ -44,7 +44,7 @@ package_questions=(
   'Install development tools (editors, runtimes, Android, Ollama)?'
   'Install office tools (LibreOffice, omawrite, omacalc, AsciiDoc)?'
   'Install graphics tools (Blender, Inkscape, Bambu Studio)?'
-  'Install media apps (VLC, cliamp)?'
+  'Install media apps (VLC, cliamp, OBS Studio)?'
   'Install games (Heroic, Steam, Minecraft Launcher)?'
   'Install extra utilities (shell tools, sharing, printing, VPN)?'
 )
