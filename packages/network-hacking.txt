@@ -1,0 +1,13 @@
+# Network diagnostics, packet analysis and security testing tools.
+pacman nmap
+pacman tcpdump
+pacman wireshark-qt
+pacman traceroute
+pacman bind
+pacman whois
+pacman openbsd-netcat
+pacman aircrack-ng
+pacman hashcat
+pacman john
+pacman hydra
+pacman sqlmap

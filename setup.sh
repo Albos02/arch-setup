@@ -37,6 +37,7 @@ package_scripts=(
   install-media.sh
   install-games.sh
   install-utilities.sh
+  install-network-hacking.sh
 )
 package_questions=(
   'Install core desktop and system tools?'
@@ -47,8 +48,9 @@ package_questions=(
   'Install media apps (VLC, cliamp, OBS Studio)?'
   'Install games (Heroic, Steam, Minecraft Launcher)?'
   'Install extra utilities (shell tools, sharing, printing, VPN)?'
+  'Install network / hacking tools (Nmap, Wireshark, Aircrack-ng, Hashcat)?'
 )
-package_defaults=(yes no no yes no no no no)
+package_defaults=(yes no no yes no no no no no)
 declare -a install_category=()
 
 select_package_categories() {
