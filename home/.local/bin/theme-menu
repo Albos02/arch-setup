@@ -927,11 +927,11 @@ EOF
   fi
 
   if command -v hyprctl >/dev/null 2>&1; then
-    if [[ -n "$previous" && "$previous" != "$theme" ]]; then
-      if ! hyprctl reload >/dev/null 2>&1; then
-        hyprctl keyword general:col.active_border "$active_border" >/dev/null 2>&1 || true
-        hyprctl keyword general:col.inactive_border "$inactive_border" >/dev/null 2>&1 || true
-      fi
+    # Always reload so Hyprland re-reads the saved theme and reapplies its
+    # border colors, including when --apply-current migrated the theme file.
+    if ! hyprctl reload >/dev/null 2>&1; then
+      hyprctl keyword general:col.active_border "$active_border" >/dev/null 2>&1 || true
+      hyprctl keyword general:col.inactive_border "$inactive_border" >/dev/null 2>&1 || true
     fi
     if [[ "$previous" != "$theme" ]] && [[ "$theme" == "Nothing OS - Light" || "$theme" == "Nothing OS - Dark" || "$previous" == "Nothing OS - Light" || "$previous" == "Nothing OS - Dark" ]]; then
       "$HOME/.local/bin/random-wallpaper" &
