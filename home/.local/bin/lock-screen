@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+hyprlock_config="$config_home/arch-setup/hyprlock.conf"
+
+if command -v hyprlock >/dev/null 2>&1 && [[ -r $hyprlock_config ]]; then
+  exec hyprlock --config "$hyprlock_config"
+fi
+
+# Keep locking available until Hyprlock and its generated theme config are installed.
+exec swaylock --config "$config_home/arch-setup/swaylock.conf"

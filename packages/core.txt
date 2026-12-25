@@ -26,6 +26,7 @@ pacman tree
 pacman wofi
 pacman syncthing
 pacman swaylock
+pacman hyprlock
 pacman swayidle
 pacman swayosd
 pacman brightnessctl

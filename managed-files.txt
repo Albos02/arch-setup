@@ -30,6 +30,7 @@
 .config/systemd/user/lid-ignore.service
 .local/bin/brightness-swayosd
 .local/bin/brightness-zero
+.local/bin/lock-screen
 .local/bin/bt-connect
 .local/bin/bt-disconnect
 .local/bin/quick-menu

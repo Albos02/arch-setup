@@ -639,14 +639,8 @@ class QuickSettings(Gtk.Window):
 
         lock_btn = Gtk.Button(label="")
         lock_btn.get_style_context().add_class("power-btn")
-        lock_btn.connect(
-            "clicked",
-            lambda b: bg([
-                "swaylock",
-                "--config",
-                os.path.join(config_home, "arch-setup", "swaylock.conf"),
-            ]),
-        )
+        lock_screen = os.path.join(os.path.expanduser("~"), ".local", "bin", "lock-screen")
+        lock_btn.connect("clicked", lambda b: bg([lock_screen]))
         power_box.pack_start(lock_btn, False, False, 0)
 
         suspend_btn = Gtk.Button(label="")
