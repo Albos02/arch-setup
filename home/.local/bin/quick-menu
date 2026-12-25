@@ -137,7 +137,11 @@ case "$selected" in
     "$HOME/.local/bin/theme-menu"
     ;;
   *"WiFi"*)
-    nmcli radio wifi toggle
+    if nmcli radio wifi | grep -q enabled; then
+      nmcli radio wifi off
+    else
+      nmcli radio wifi on
+    fi
     ;;
   *"Bluetooth Devices"*)
     bluetooth_device_menu
