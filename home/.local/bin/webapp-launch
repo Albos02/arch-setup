@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url=${1:?Usage: webapp-launch URL}
+if ! command -v chromium >/dev/null 2>&1; then
+  echo 'Chromium is required to launch web apps. Install the Core category first.' >&2
+  exit 1
+fi
+
+# Chromium's app mode opens a dedicated window without tabs, address bar,
+# bookmarks or browser menus, while reusing the normal Chromium profile.
+exec chromium --no-first-run --no-default-browser-check --app="$url"

@@ -59,6 +59,7 @@ pacman python
 pacman python-gobject
 pacman pavucontrol
 pacman nautilus
+pacman chromium
 pacman gvfs
 pacman gvfs-mtp
 pacman flatpak

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install WebApp
+Comment=Create a standalone app shortcut for a website
+Exec=/home/albos02/.local/bin/install-webapp
+Icon=applications-internet
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true

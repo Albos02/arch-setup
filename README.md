@@ -29,7 +29,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 
 | Category | Script | Contents | Default |
 | --- | --- | --- | --- |
-| Core | `scripts/install-core.sh` | Desktop session, fonts, audio, networking, Syncthing, Flatpak support, yay, feh, nano, fzf, tree, systemd services | yes |
+| Core | `scripts/install-core.sh` | Desktop session, Chromium for standalone web apps, fonts, audio, networking, Syncthing, Flatpak support, yay, feh, nano, fzf, tree, systemd services | yes |
 | Browsers | `scripts/install-browsers.sh` | Firefox, Brave | no |
 | Development | `scripts/install-development.sh` | Editors, runtimes, Android tools, Ollama | no |
 | Office | `scripts/install-office.sh` | LibreOffice, AsciiDoc, omawrite, omacalc | yes |
@@ -55,6 +55,7 @@ Installation is split into sub-scripts in `scripts/`. Each asks at the start whe
 - On the Lenovo IdeaCentre Gaming 5 17IAB7, `Super+Alt+Space` → **LED Control** offers Off, Steady, and fast/medium/slow breathing effects. The optional Utilities packages install `acpi_call-dkms` and matching Linux headers. `bash setup.sh --configs-only` installs a root-owned helper plus a sudoers rule allowing only those five model-checked LED modes without a password; the helper loads `acpi_call` temporarily when needed.
 - Waybar's Ethernet toggle uses NetworkManager to disconnect and unmanage wired interfaces. Setup installs a Polkit rule for the active local `albos02` session to use NetworkManager's network-control action; clicking the Bluetooth icon starts `bluetooth.service` directly if it is stopped, with permission limited to starting that service.
 - `.bashrc` is managed and defines `c` as an alias for `opencode` (alongside the existing opencode PATH entry).
+- **Install WebApp** is available in the app launcher by default. Enter a URL and it creates a shortcut named from the website title (or domain); shortcuts launch Chromium in `--app` mode, with no tabs or browser controls, and reuse Chromium's normal profile.
 
 ## 3. Sync improvements between computers
 
