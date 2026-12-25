@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+delay_file="$config_home/arch-setup/idle-lock-seconds"
+legacy_delay_file="$config_home/arch-setup/idle-lock-minutes"
+delay=300
+
+if [[ -r $delay_file ]]; then
+  IFS= read -r saved_delay < "$delay_file" || true
+  if [[ ${saved_delay:-} =~ ^[0-9]+$ ]]; then
+    saved_delay=$((10#$saved_delay))
+    if ((saved_delay <= 86400)); then
+      delay=$saved_delay
+    fi
+  fi
+elif [[ -r $legacy_delay_file ]]; then
+  IFS= read -r saved_minutes < "$legacy_delay_file" || true
+  if [[ ${saved_minutes:-} =~ ^[0-9]+$ ]]; then
+    saved_minutes=$((10#$saved_minutes))
+    if ((saved_minutes <= 1440)); then
+      delay=$((saved_minutes * 60))
+    fi
+  fi
+fi
+
+if ((delay == 0)); then
+  exec sleep infinity
+fi
+
+exec swayidle -w timeout "$delay" "$HOME/.local/bin/lock-screen"

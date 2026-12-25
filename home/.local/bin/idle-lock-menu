@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+delay_file="$config_home/arch-setup/idle-lock-seconds"
+legacy_delay_file="$config_home/arch-setup/idle-lock-minutes"
+current=300
+if [[ -r $delay_file ]]; then
+  IFS= read -r saved_delay < "$delay_file" || true
+  if [[ ${saved_delay:-} =~ ^[0-9]+$ ]]; then
+    saved_delay=$((10#$saved_delay))
+    if ((saved_delay <= 86400)); then
+      current=$saved_delay
+    fi
+  fi
+elif [[ -r $legacy_delay_file ]]; then
+  IFS= read -r saved_minutes < "$legacy_delay_file" || true
+  if [[ ${saved_minutes:-} =~ ^[0-9]+$ ]]; then
+    saved_minutes=$((10#$saved_minutes))
+    if ((saved_minutes <= 1440)); then
+      current=$((saved_minutes * 60))
+    fi
+  fi
+fi
+
+if ((current == 0)); then
+  current_label="Off"
+elif ((current < 60)); then
+  current_label="$current sec"
+else
+  current_label="$((current / 60)) min"
+fi
+
+selected=$(printf '%s\n' "Off" "30 seconds" "1 minute" "2 minutes" "5 minutes" "10 minutes" "15 minutes" "30 minutes" "Custom…" |
+  wofi --dmenu --prompt "Auto Lock (currently $current_label)" --width 300 --height 340 --cache-file /dev/null) || exit 0
+
+case "$selected" in
+  Off) delay=0 ;;
+  "30 seconds") delay=30 ;;
+  "1 minute") delay=60 ;;
+  "2 minutes") delay=120 ;;
+  "5 minutes") delay=300 ;;
+  "10 minutes") delay=600 ;;
+  "15 minutes") delay=900 ;;
+  "30 minutes") delay=1800 ;;
+  "Custom…")
+    delay=$(wofi --dmenu --prompt "Minutes (0 disables, max 1440)" --width 300 --height 120 --cache-file /dev/null) || exit 0
+    if [[ ! $delay =~ ^[0-9]+$ ]]; then
+      notify-send -u normal "Auto Lock" "Enter a whole number from 0 to 1440 minutes."
+      exit 1
+    fi
+    delay=$((10#$delay))
+    if ((delay > 1440)); then
+      notify-send -u normal "Auto Lock" "Enter a whole number from 0 to 1440 minutes."
+      exit 1
+    fi
+    delay=$((delay * 60))
+    ;;
+  *) exit 0 ;;
+esac
+
+mkdir -p -- "$(dirname -- "$delay_file")"
+tmp=$(mktemp "$delay_file.XXXXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+printf '%s\n' "$delay" > "$tmp"
+mv -f -- "$tmp" "$delay_file"
+trap - EXIT
+
+if ! systemctl --user restart idle-lock.service; then
+  notify-send -u critical "Auto Lock" "Saved the delay, but could not restart idle-lock.service."
+  exit 1
+fi
+
+if ((delay == 0)); then
+  notify-send "Auto Lock" "Automatic locking is off."
+elif ((delay < 60)); then
+  notify-send "Auto Lock" "The screen will lock after $delay seconds of inactivity."
+else
+  notify-send "Auto Lock" "The screen will lock after $((delay / 60)) minutes of inactivity."
+fi

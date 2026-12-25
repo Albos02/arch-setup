@@ -1,0 +1,6 @@
+[Unit]
+Description=Lock the desktop after the selected idle delay
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/idle-lock-daemon

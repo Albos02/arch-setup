@@ -63,6 +63,8 @@ local menu        = "wofi --show drun"
 hl.on("hyprland.start", function ()
   -- Choose the connected 4K display after Hyprland has discovered its outputs.
   hl.exec_cmd("/home/albos02/.local/bin/primary-4k-monitor")
+  -- Import the compositor's Wayland session into systemd before starting idle locking.
+  hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE && systemctl --user start idle-lock.service")
   -- Prepare the saved theme (including Waybar's imported palette) before its
   -- first launch; later palette changes are picked up by Waybar's CSS watcher.
   hl.exec_cmd("/home/albos02/.local/bin/theme-menu --apply-current && /home/albos02/.local/bin/toggle-waybar-special --start && dunst -conf /home/albos02/.config/arch-setup/dunstrc")

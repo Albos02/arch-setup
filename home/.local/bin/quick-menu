@@ -105,6 +105,34 @@ else
   lid_label="  Lid-Close: Suspend  "
 fi
 
+idle_lock_seconds=300
+idle_lock_delay_file="${XDG_CONFIG_HOME:-$HOME/.config}/arch-setup/idle-lock-seconds"
+legacy_idle_lock_file="${XDG_CONFIG_HOME:-$HOME/.config}/arch-setup/idle-lock-minutes"
+if [[ -r $idle_lock_delay_file ]]; then
+  IFS= read -r saved_idle_lock_seconds < "$idle_lock_delay_file" || true
+  if [[ ${saved_idle_lock_seconds:-} =~ ^[0-9]+$ ]]; then
+    saved_idle_lock_seconds=$((10#$saved_idle_lock_seconds))
+    if ((saved_idle_lock_seconds <= 86400)); then
+      idle_lock_seconds=$saved_idle_lock_seconds
+    fi
+  fi
+elif [[ -r $legacy_idle_lock_file ]]; then
+  IFS= read -r saved_idle_lock_minutes < "$legacy_idle_lock_file" || true
+  if [[ ${saved_idle_lock_minutes:-} =~ ^[0-9]+$ ]]; then
+    saved_idle_lock_minutes=$((10#$saved_idle_lock_minutes))
+    if ((saved_idle_lock_minutes <= 1440)); then
+      idle_lock_seconds=$((saved_idle_lock_minutes * 60))
+    fi
+  fi
+fi
+if ((idle_lock_seconds == 0)); then
+  idle_lock_label="󰔛  Auto Lock: Off"
+elif ((idle_lock_seconds < 60)); then
+  idle_lock_label="󰔛  Auto Lock: ${idle_lock_seconds} sec"
+else
+  idle_lock_label="󰔛  Auto Lock: $((idle_lock_seconds / 60)) min"
+fi
+
 entries="⚙  Quick Settings\n  Phone Tools\n${wifi_label}\n${bt_label}\n󰂯  Bluetooth Devices\n  Audio Output\n${dark_label}\n󰏘  Themes\n󰖨  Wallpaper\n󰄲  Screenshot\n󰆟  Area Screenshot\n  Scan Text (OCR)\n${mic_label}"
 if [[ -r /sys/class/dmi/id/product_version ]] &&
    [[ $(cat /sys/class/dmi/id/product_version) == "IdeaCentre Gaming5 17IAB7" ]]; then
@@ -116,9 +144,9 @@ fi
 if [ -e /sys/class/power_supply/BAT0 ] || [ -e /sys/class/power_supply/BAT1 ]; then
   entries+="\n${lid_label}"
 fi
-entries+="\n󰌾  Lock\n  Power Menu"
+entries+="\n${idle_lock_label}\n󰌾  Lock\n  Power Menu"
 
-selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 300 --height 560 --cache-file /dev/null)
+selected=$(echo -e "$entries" | wofi --dmenu --prompt "Quick Menu" --width 300 --height 600 --cache-file /dev/null)
 
 case "$selected" in
   "⚙  Quick Settings")
@@ -175,6 +203,9 @@ case "$selected" in
     ;;
   *"Mic"*)
     wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    ;;
+  *"Auto Lock"*)
+    "$HOME/.local/bin/idle-lock-menu"
     ;;
   "󰌵  Screen OFF")
     "$HOME/.local/bin/brightness-zero"
