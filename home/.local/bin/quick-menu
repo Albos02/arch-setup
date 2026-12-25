@@ -191,7 +191,7 @@ case "$selected" in
     fi
     ;;
   *"Lock"*)
-    loginctl lock-session
+    swaylock --config "$HOME/.config/arch-setup/swaylock.conf"
     ;;
   *"Power Menu"*)
     ~/.config/waybar/power-menu.sh
